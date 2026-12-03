@@ -1,0 +1,75 @@
+name: Ouyipc scheduled publish (Tue & Fri)
+
+on:
+  schedule:
+    # 08:15 Asia/Shanghai (00:15 UTC) every Tuesday and Friday
+    - cron: "15 0 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish due pages
+        id: publish
+        run: node scripts/publish-scheduled.js
+
+      - name: Check remaining content runway (< 14 days alert)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "src/content/scheduled";
+            const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
+            const future = [];
+            if (fs.existsSync(dir)) {
+              for (const f of fs.readdirSync(dir)) {
+                if (!f.endsWith(".json")) continue;
+                try {
+                  const d = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+                  if (d.publishDate && d.publishDate > today) future.push(d.publishDate);
+                } catch {}
+              }
+            }
+            future.sort();
+            const remaining = future.length;
+            const lastDate = remaining ? future[remaining - 1] : "none";
+            const daysLeft = remaining ? Math.ceil((new Date(lastDate) - new Date(today)) / 86400000) : 0;
+            console.log(`Runway: remaining=${remaining}, lastDate=${lastDate}, daysLeft=${daysLeft}`);
+            fs.writeFileSync(".runway-status.json", JSON.stringify({ today, remaining, lastDate, daysLeft }));
+          '
+          DAYS_LEFT=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(".runway-status.json","utf8")).daysLeft)')
+          REMAINING=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(".runway-status.json","utf8")).remaining)')
+          if [ "$DAYS_LEFT" -lt 14 ] || [ "$REMAINING" -lt 4 ]; then
+            gh issue create --title "[内容存量预警] ouyipc.com 剩余定时文章不足 14 天 (${REMAINING} 篇)" --body "ouyipc.com 当前仅剩 ${REMAINING} 篇待发布文章（剩余 ${DAYS_LEFT} 天），请及时补充新一批周二/周五排期文章。" || true
+          fi
+          rm -f .runway-status.json
+
+      - name: Build ouyipc.com & sync sitemap
+        if: steps.publish.outputs.published == 'true'
+        run: npm run build
+
+      - name: Commit published pages
+        if: steps.publish.outputs.published == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/scheduled src/content/zh-CN public/sitemap.xml
+          git commit -m "chore(ouyipc): publish scheduled content"
+          git push
