@@ -61,12 +61,12 @@ export default function Footer({ locale = 'zh' }: FooterProps) {
             <ul className="space-y-2">
               <li>
                 <a href="https://ouxpc.com/" target="_blank" rel="noopener" className="text-emerald-400 font-bold hover:underline transition">
-                  {isHant ? "歐意 OKX 網址入口導航 (ouxpc.com)" : "欧意 OKX 网址入口导航 (ouxpc.com)"}
+                  {isHant ? "歐意 OKX 網址入口：ouxpc.com" : "欧意 OKX 网址入口：ouxpc.com"}
                 </a>
               </li>
               <li>
                 <a href="https://oyweb.net/" target="_blank" rel="noopener" className="text-emerald-400 font-bold hover:underline transition">
-                  {isHant ? "歐易 OKX 網頁版登錄入口 (oyweb.net)" : "欧易 OKX 网页版登录入口 (oyweb.net)"}
+                  {isHant ? "歐易 OKX 網頁版入口：oyweb.net" : "欧易 OKX 网页版入口：oyweb.net"}
                 </a>
               </li>
             </ul>

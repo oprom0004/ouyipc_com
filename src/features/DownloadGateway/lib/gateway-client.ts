@@ -3,45 +3,47 @@ import { FALLBACK_DATA, GatewayConfig } from '../config/fallback-data';
 
 export type { GatewayConfig };
 
+async function fetchWithTimeout(url: string, timeoutMs: number = 3000): Promise<any> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-store',
+            signal: controller.signal,
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return await response.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 /**
  * Fetch download links configuration from the Gateway API.
- * 自动轮询配置的多个 Worker 节点。
- * 当所有节点都失败时，才降级到本地 Fallback 数据。
+ * 多个节点并发竞速（Promise.any），并在 3 秒内超时截断，绝不卡顿。
  */
 export async function fetchGatewayConfig(): Promise<GatewayConfig> {
     const { endpoints } = GATEWAY_CONFIG.gateway;
+    const validEndpoints = (endpoints || []).filter(Boolean);
 
-    // Use fallback data if no endpoints configured
-    if (!endpoints || endpoints.length === 0) {
-        // Simulate network delay for realistic experience
-        await new Promise(resolve => setTimeout(resolve, 300));
+    if (validEndpoints.length === 0) {
         return FALLBACK_DATA;
     }
 
-    // Try each endpoint in order (Failover Strategy)
-    for (const url of endpoints) {
-        if (!url) continue;
-
-        try {
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: { 'Accept': 'application/json' },
-                cache: 'no-store',
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                return data; // Success! Return immediately.
-            } else {
-                console.warn(`Gateway fetch failed for ${url}: ${response.status}`);
-            }
-        } catch (error) {
-            console.warn(`Gateway connection error for ${url}:`, error);
-            // Continue to next endpoint...
-        }
+    try {
+        const rawData = await Promise.any(
+            validEndpoints.map(url => fetchWithTimeout(url, 3000))
+        );
+        const siteConfig = (typeof window !== 'undefined' && window.location.hostname.includes('oyweb')) ? (rawData.oyweb || rawData) : rawData;
+        return siteConfig;
+    } catch (err) {
+        console.warn('All gateway endpoints failed or timed out. Using fallback data.');
+        return FALLBACK_DATA;
     }
-
-    // If we get here, ALL endpoints failed.
-    console.error('All gateway endpoints failed. Falling back to local data.');
-    return FALLBACK_DATA;
 }
