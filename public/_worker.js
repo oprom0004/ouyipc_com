@@ -150,7 +150,7 @@ export default {
       let h2Count = 0;
       let pCount = 0;
 
-      const guardScript = '<script>(function(){var arr=' + JSON.stringify(snippets) + ';function r(){var m=document.querySelector("main")||document.body;var hs=m.querySelectorAll("h2");var ps=m.querySelectorAll("p");for(var i=0;i<arr.length;i++){if(document.querySelector("[data-mx-slot=\""+i+"\"]"))continue;var d=document.createElement("div");d.innerHTML=arr[i];var n=d.firstChild;if(!n)continue;if(hs.length>i+1&&hs[i+1].parentNode){hs[i+1].parentNode.insertBefore(n,hs[i+1]);}else if(ps.length>(i+1)*3&&ps[(i+1)*3-1].parentNode){var pt=ps[(i+1)*3-1];pt.parentNode.insertBefore(n,pt.nextSibling);}else{m.appendChild(n);}}}setTimeout(r,600);setTimeout(r,2000);})();</script>';
+      const guardScript = '<script>(function(){var arr=' + JSON.stringify(snippets) + ';function r(){var m=document.querySelector("main")||document.body;var hs=m.querySelectorAll("h2");var ps=m.querySelectorAll("p");var ex={};document.querySelectorAll("[data-mx-slot]").forEach(function(e){ex[e.getAttribute("data-mx-slot")]=1;});for(var i=0;i<arr.length;i++){if(ex[String(i)])continue;var d=document.createElement("div");d.innerHTML=arr[i];var n=d.firstChild;if(!n)continue;if(hs.length>i+1&&hs[i+1].parentNode){hs[i+1].parentNode.insertBefore(n,hs[i+1]);}else if(ps.length>(i+1)*3&&ps[(i+1)*3-1].parentNode){var pt=ps[(i+1)*3-1];pt.parentNode.insertBefore(n,pt.nextSibling);}else{m.appendChild(n);}}}setTimeout(r,600);setTimeout(r,2000);})();</script>';
 
       const rewriter = new HTMLRewriter()
         .on('main h2, article h2, h2', {
