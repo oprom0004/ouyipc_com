@@ -48,22 +48,20 @@ async function getMatrixCfg(ctx) {
   }
 }
 
-function buildInjectHtml(cfg, hostname, pathname) {
-  if (!cfg || !Array.isArray(cfg.targets) || cfg.targets.length === 0) return '';
+function buildInjectSnippets(cfg, hostname, pathname) {
+  if (!cfg || !Array.isArray(cfg.targets) || cfg.targets.length === 0) return [];
   const host = hostname.toLowerCase().replace(/^www\./, '');
   const excludes = (cfg.exclude || []).map(x => String(x).toLowerCase().replace(/^www\./, ''));
-  if (excludes.includes(host)) return '';
+  if (excludes.includes(host)) return [];
 
-  // Filter out self-links
   let pool = cfg.targets.filter(t => {
     try {
       const th = new URL(t.url).hostname.toLowerCase().replace(/^www\./, '');
       return th && th !== host;
     } catch (_) { return false; }
   });
-  if (pool.length === 0) return '';
+  if (pool.length === 0) return [];
 
-  // Optional per-host override
   if (cfg.overrides && Array.isArray(cfg.overrides[host]) && cfg.overrides[host].length > 0) {
     const allow = new Set(cfg.overrides[host].map(u => String(u).replace(/\/+$/, '')));
     const ov = pool.filter(t => allow.has(String(t.url).replace(/\/+$/, '')));
@@ -72,31 +70,33 @@ function buildInjectHtml(cfg, hostname, pathname) {
 
   const isHome = pathname === '/' || pathname === '/index.html';
   const h = strHash(host + '|' + pathname);
+  const maxN = isHome
+    ? Math.min(Number(cfg.homeMax) || 3, pool.length)
+    : Math.min(Number(cfg.innerMax) || 1, pool.length);
 
-  if (isHome) {
-    const maxN = Math.min(Number(cfg.homeMax) || 3, pool.length);
-    const picked = [];
-    for (let i = 0; i < maxN; i++) {
-      const t = pool[(h + i) % pool.length];
-      const anchors = Array.isArray(t.anchors) && t.anchors.length ? t.anchors : [t.url];
-      const anchor = anchors[(h + i) % anchors.length];
-      picked.push('<a href="' + escHtml(t.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:600;margin-right:14px;">' + escHtml(anchor) + '</a>');
-    }
-    return '<div data-mx-slot="home" style="margin:18px 0;padding:12px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.22);background:rgba(148,163,184,0.06);font-size:13.5px;line-height:1.7;">相关访问与下载参考：' + picked.join('') + '</div>';
+  const prefixes = ['相关入口：', '延伸参考：', '访问通道：'];
+  const snippets = [];
+  for (let i = 0; i < maxN; i++) {
+    const t = pool[(h + i) % pool.length];
+    const anchors = Array.isArray(t.anchors) && t.anchors.length ? t.anchors : [t.url];
+    const anchor = anchors[((h >> 2) + i) % anchors.length];
+    const prefix = (i === 0 && t.prefix) ? t.prefix : prefixes[(h + i) % prefixes.length];
+    snippets.push(
+      '<div data-mx-slot="' + i + '" style="margin:16px 0;padding:11px 15px;border-radius:10px;border:1px solid rgba(148,163,184,0.22);background:rgba(148,163,184,0.06);font-size:13.5px;line-height:1.7;">' +
+      escHtml(prefix) +
+      '<a href="' + escHtml(t.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:600;">' +
+      escHtml(anchor) +
+      '</a></div>'
+    );
   }
-
-  const t = pool[h % pool.length];
-  const anchors = Array.isArray(t.anchors) && t.anchors.length ? t.anchors : [t.url];
-  const anchor = anchors[(h >> 3) % anchors.length];
-  const prefix = t.prefix || '延伸参考：';
-  return '<div data-mx-slot="inner" style="margin:16px 0;padding:11px 15px;border-radius:10px;border:1px solid rgba(148,163,184,0.22);background:rgba(148,163,184,0.06);font-size:13.5px;line-height:1.7;">' + escHtml(prefix) + '<a href="' + escHtml(t.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:600;">' + escHtml(anchor) + '</a></div>';
+  return snippets;
 }
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // 1. Isolated /return.json proxy (untouched)
+    // 1. Isolated /return.json proxy
     if (url.pathname === '/return.json') {
       const cache = caches.default;
       const cacheKey = new Request(url.origin + '/return.json', { method: 'GET' });
@@ -135,7 +135,7 @@ export default {
       });
     }
 
-    // 2. Serve static asset; inject dynamic matrix link into HTML only (with full try/catch safety)
+    // 2. Serve static asset; scatter dynamic matrix links across different sections
     const assetRes = await env.ASSETS.fetch(request);
     try {
       const ct = assetRes.headers.get('content-type') || '';
@@ -143,40 +143,37 @@ export default {
         return assetRes;
       }
       const cfg = await getMatrixCfg(ctx);
-      const snippet = buildInjectHtml(cfg, url.hostname, url.pathname);
-      if (!snippet) return assetRes;
+      const snippets = buildInjectSnippets(cfg, url.hostname, url.pathname);
+      if (!snippets.length) return assetRes;
 
-      let inserted = false;
+      let nextIdx = 0;
       let h2Count = 0;
       let pCount = 0;
 
-      const guardScript = '<script>(function(){function r(){if(document.querySelector("[data-mx-slot]"))return;var d=document.createElement("div");d.innerHTML=' + JSON.stringify(snippet) + ';var n=d.firstChild;if(!n)return;var m=document.querySelector("main")||document.body;var h=m.querySelectorAll("h2");if(h.length>=2){h[1].parentNode.insertBefore(n,h[1]);return;}var p=m.querySelectorAll("p");if(p.length>=3&&p[2].parentNode){p[2].parentNode.insertBefore(n,p[2].nextSibling);return;}m.appendChild(n);}setTimeout(r,600);setTimeout(r,2000);})();</script>';
+      const guardScript = '<script>(function(){var arr=' + JSON.stringify(snippets) + ';function r(){var m=document.querySelector("main")||document.body;var hs=m.querySelectorAll("h2");var ps=m.querySelectorAll("p");for(var i=0;i<arr.length;i++){if(document.querySelector("[data-mx-slot=\""+i+"\"]"))continue;var d=document.createElement("div");d.innerHTML=arr[i];var n=d.firstChild;if(!n)continue;if(hs.length>i+1&&hs[i+1].parentNode){hs[i+1].parentNode.insertBefore(n,hs[i+1]);}else if(ps.length>(i+1)*3&&ps[(i+1)*3-1].parentNode){var pt=ps[(i+1)*3-1];pt.parentNode.insertBefore(n,pt.nextSibling);}else{m.appendChild(n);}}}setTimeout(r,600);setTimeout(r,2000);})();</script>';
 
       const rewriter = new HTMLRewriter()
         .on('main h2, article h2, h2', {
           element(el) {
             h2Count++;
-            if (!inserted && h2Count === 2) {
-              el.before(snippet, { html: true });
-              inserted = true;
+            if (h2Count >= 2 && nextIdx < snippets.length) {
+              el.before(snippets[nextIdx++], { html: true });
             }
           }
         })
         .on('main p, article p', {
           element(el) {
             pCount++;
-            if (!inserted && pCount === 3) {
-              el.after(snippet, { html: true });
-              inserted = true;
+            if (h2Count < 2 && (pCount === 3 || pCount === 7 || pCount === 11) && nextIdx < snippets.length) {
+              el.after(snippets[nextIdx++], { html: true });
             }
           }
         })
         .on('main', {
           element(el) {
             el.onEndTag(end => {
-              if (!inserted) {
-                end.before(snippet, { html: true });
-                inserted = true;
+              while (nextIdx < snippets.length) {
+                end.before(snippets[nextIdx++], { html: true });
               }
             });
           }
