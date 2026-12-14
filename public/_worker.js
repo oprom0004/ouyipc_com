@@ -150,6 +150,8 @@ export default {
       let h2Count = 0;
       let pCount = 0;
 
+      const guardScript = '<script>(function(){function r(){if(document.querySelector("[data-mx-slot]"))return;var d=document.createElement("div");d.innerHTML=' + JSON.stringify(snippet) + ';var n=d.firstChild;if(!n)return;var m=document.querySelector("main")||document.body;var h=m.querySelectorAll("h2");if(h.length>=2){h[1].parentNode.insertBefore(n,h[1]);return;}var p=m.querySelectorAll("p");if(p.length>=3&&p[2].parentNode){p[2].parentNode.insertBefore(n,p[2].nextSibling);return;}m.appendChild(n);}setTimeout(r,600);setTimeout(r,2000);})();</script>';
+
       const rewriter = new HTMLRewriter()
         .on('main h2, article h2, h2', {
           element(el) {
@@ -176,6 +178,13 @@ export default {
                 end.before(snippet, { html: true });
                 inserted = true;
               }
+            });
+          }
+        })
+        .on('body', {
+          element(el) {
+            el.onEndTag(end => {
+              end.before(guardScript, { html: true });
             });
           }
         });
