@@ -35,6 +35,85 @@ const IconApple = () => (
     </svg>
 );
 
+
+function DesktopApkQr({ url }: { url?: string }) {
+    const [svgHtml, setSvgHtml] = useState<string>('');
+    const [isDesktop, setIsDesktop] = useState<boolean>(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const desktop = window.innerWidth >= 768;
+        setIsDesktop(desktop);
+        if (!desktop || !url) return;
+
+        const render = (qrFn: any) => {
+            try {
+                const g = qrFn(0, 'M');
+                g.addData(url);
+                g.make();
+                setSvgHtml(g.createSvgTag({ scalable: true, margin: 1 }));
+            } catch (_) {}
+        };
+
+        const w = window as any;
+        if (typeof w.qrcode === 'function') {
+            render(w.qrcode);
+            return;
+        }
+        let s = document.getElementById('dg-qr-lib') as HTMLScriptElement | null;
+        if (!s) {
+            s = document.createElement('script');
+            s.id = 'dg-qr-lib';
+            s.src = '/qr.js';
+            s.async = true;
+            document.head.appendChild(s);
+        }
+        const onLoad = () => { if (typeof w.qrcode === 'function') render(w.qrcode); };
+        s.addEventListener('load', onLoad);
+        return () => { s && s.removeEventListener('load', onLoad); };
+    }, [url]);
+
+    if (!isDesktop || !url) return null;
+
+    return (
+        <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            marginTop: '10px',
+            padding: '10px 12px',
+            borderRadius: '10px',
+            background: 'rgba(255,255,255,0.04)',
+            border: '1px solid rgba(255,255,255,0.12)',
+        }}>
+            <div
+                style={{
+                    width: '92px',
+                    height: '92px',
+                    flexShrink: 0,
+                    background: '#fff',
+                    padding: '6px',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+                dangerouslySetInnerHTML={{
+                    __html: svgHtml || '<span style="color:#64748b;font-size:11px;">生成中…</span>',
+                }}
+            />
+            <div style={{ textAlign: 'left', minWidth: 0 }}>
+                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffd166', marginBottom: '4px' }}>
+                    手机扫码直接下载安卓 APK
+                </div>
+                <div style={{ fontSize: '12px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>
+                    请用手机浏览器 / 相机扫码下载<br />微信扫码请点右上角用浏览器打开
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export default function DownloadGateway({
     triggerText = '立即下载',
     variant = 'primary',
@@ -145,6 +224,8 @@ export default function DownloadGateway({
                                 </button>
                             </div>
                         </div>
+
+                        <DesktopApkQr url={config.android.china} />
 
                         {/* International Group (Blue Theme) - Collapsible on Mobile */}
                         <div className={styles.group}>
