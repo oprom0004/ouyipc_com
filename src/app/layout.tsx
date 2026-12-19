@@ -63,7 +63,7 @@ export default function RootLayout({
             </GatewayTrigger>
           </MobileStickyFooter>
         </Providers>
-        <script dangerouslySetInnerHTML={{ __html: "(function(){function l(){var s=document.createElement('script');s.async=true;s.defer=true;s.src='https://umamimy.vercel.app/script.js';s.setAttribute('data-website-id','54d9ce46-8453-42cf-bdc9-82f945e64358');document.head.appendChild(s);}if(document.readyState==='complete'){setTimeout(l,1200);}else{window.addEventListener('load',function(){setTimeout(l,1200);});}})();" }} />
+        <script dangerouslySetInnerHTML={{ __html: "(function(){var s=document.createElement('script');s.defer=true;s.src='/u/script.js';s.setAttribute('data-host-url','/u');s.setAttribute('data-website-id','54d9ce46-8453-42cf-bdc9-82f945e64358');document.head.appendChild(s);})();(function(){if(window.__umamiClickBound)return;window.__umamiClickBound=1;document.addEventListener('click',function(e){try{if(!window.umami||typeof window.umami.track!=='function')return;var el=e.target&&e.target.closest?e.target.closest('a,button'):null;if(!el)return;if(el.getAttribute('data-cta')==='true'||el.hasAttribute('data-open-gateway')){window.umami.track('gateway-open',{path:location.pathname});return;}var h=el.getAttribute('href')||'';if(/mitxcqvwnhj|tapsdmsenhr|apkdl\.lzdwnt|btmadhugvtf|github\.io|okx\.com|join\?channelId/i.test(h)){var mode=/\.apk|mitxcqvwnhj|apkdl/i.test(h)?'download':(/github\.io/i.test(h)?'git-handoff':'link');window.umami.track('gateway-click',{mode:mode,path:location.pathname});}}catch(_){}},true);})();" }} />
       </body>
     </html>
   );
