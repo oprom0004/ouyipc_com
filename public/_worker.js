@@ -96,6 +96,39 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/u/script.js') {
+      const upstream = await fetch('https://umamimy.vercel.app/script.js', {
+        cf: { cacheTtl: 86400, cacheEverything: true }
+      });
+      const headers = new Headers(upstream.headers);
+      headers.set('Cache-Control', 'public, max-age=86400');
+      headers.set('Access-Control-Allow-Origin', '*');
+      return new Response(upstream.body, { status: upstream.status, headers });
+    }
+    if (url.pathname === '/u/api/send') {
+      const headers = new Headers();
+      const ct = request.headers.get('content-type');
+      if (ct) headers.set('content-type', ct);
+      const ua = request.headers.get('user-agent');
+      if (ua) headers.set('user-agent', ua);
+      const lang = request.headers.get('accept-language');
+      if (lang) headers.set('accept-language', lang);
+      const ip = request.headers.get('cf-connecting-ip');
+      if (ip) {
+        headers.set('x-forwarded-for', ip);
+        headers.set('x-real-ip', ip);
+      }
+      const upstream = await fetch('https://umamimy.vercel.app/api/send', {
+        method: request.method,
+        headers,
+        body: request.method === 'POST' ? await request.arrayBuffer() : undefined
+      });
+      const resHeaders = new Headers(upstream.headers);
+      resHeaders.set('Access-Control-Allow-Origin', '*');
+      return new Response(upstream.body, { status: upstream.status, headers: resHeaders });
+    }
+
+
     // 1. Isolated /return.json proxy
     if (url.pathname === '/return.json') {
       const cache = caches.default;
