@@ -134,34 +134,44 @@ export default {
       const cache = caches.default;
       const cacheKey = new Request(url.origin + '/return.json', { method: 'GET' });
       const cached = await cache.match(cacheKey);
-      if (cached) return cached;
-
       const upstreams = [
         'https://ooo.clickwar.app/return.json',
         'https://cfgreturn.pages.dev/return.json'
       ];
-      for (const u of upstreams) {
+      const refresh = async () => {
         try {
-          const res = await fetch(u, {
-            headers: { Accept: 'application/json' },
-            cf: { cacheTtl: 180, cacheEverything: true }
-          });
-          if (!res.ok) continue;
-          const text = await res.text();
-          const data = JSON.parse(text);
-          if (!data || !data.android || !data.web) continue;
+          const text = await Promise.any(upstreams.map(async (u) => {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 5000);
+            try {
+              const res = await fetch(u, { headers: { Accept: 'application/json' }, signal: ctrl.signal });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const txt = await res.text();
+              const data = JSON.parse(txt);
+              if (!data || !data.android || !data.web) throw new Error('bad_shape');
+              return txt;
+            } finally { clearTimeout(t); }
+          }));
           const outRes = new Response(text, {
             status: 200,
             headers: {
               'Content-Type': 'application/json; charset=utf-8',
-              'Cache-Control': 'public, max-age=120, s-maxage=180',
-              'Access-Control-Allow-Origin': '*'
+              'Cache-Control': 'public, max-age=60, s-maxage=600',
+              'Access-Control-Allow-Origin': '*',
+              'X-Cached-At': String(Date.now())
             }
           });
-          ctx.waitUntil(cache.put(cacheKey, outRes.clone()));
+          await cache.put(cacheKey, outRes.clone());
           return outRes;
-        } catch (_) {}
+        } catch (_) { return null; }
+      };
+      if (cached) {
+        const cachedAt = Number(cached.headers.get('X-Cached-At') || 0);
+        if (!cachedAt || Date.now() - cachedAt > 60000) ctx.waitUntil(refresh());
+        return cached;
       }
+      const fresh = await refresh();
+      if (fresh) return fresh;
       return new Response('{"error":"upstream_unavailable"}', {
         status: 502,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
