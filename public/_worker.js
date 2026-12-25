@@ -25,7 +25,7 @@ async function getMatrixCfg(ctx) {
     if (hit) return await hit.json();
 
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 800);
+    const timer = setTimeout(() => ac.abort(), 300);
     try {
       const r = await fetch(MATRIX_CFG_URL, {
         headers: { Accept: 'application/json' },
@@ -36,7 +36,7 @@ async function getMatrixCfg(ctx) {
       const parsed = JSON.parse(txt);
       const cachedRes = new Response(txt, {
         status: 200,
-        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=300' }
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=1800, s-maxage=1800' }
       });
       ctx.waitUntil(cache.put(key, cachedRes));
       return parsed;
