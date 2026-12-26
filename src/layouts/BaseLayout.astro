@@ -1,0 +1,401 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  keywords?: string;
+  canonical: string;
+  currentPath?: string;
+  jsonLd?: Record<string, any>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  keywords = '',
+  canonical,
+  currentPath = '/',
+  jsonLd = [],
+  noindex = false,
+} = Astro.props;
+
+const navItems: { label: string; href: string }[] = [{"label": "首页", "href": "/"}, {"label": "电脑版", "href": "/xiazai/"}, {"label": "手机APP", "href": "/app/"}, {"label": "安卓版", "href": "/app/anzhuo/"}, {"label": "苹果iOS", "href": "/app/ios/"}, {"label": "网页版", "href": "/web/"}, {"label": "Web3钱包", "href": "/qianbao/"}, {"label": "OKB", "href": "/okb/"}, {"label": "注册教程", "href": "/zhuce/"}, {"label": "教程中心", "href": "/jiaochen/"}];
+const footerLinks: { label: string; href: string }[] = [{"label": "首页", "href": "/"}, {"label": "电脑版下载", "href": "/xiazai/"}, {"label": "教程中心", "href": "/jiaochen/"}, {"label": "交易所入口", "href": "/jiaoyisuo/"}, {"label": "免责声明", "href": "/privacy/"}];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {keywords && <meta name="keywords" content={keywords} />}
+  {noindex && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="google-site-verification" content="wNWsFLIdfHcC-hmSOjWnQkzF2Qu6hDVgApNzta2Tkk8" />
+  <meta name="yandex-verification" content="3a1c312e18c550d2" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href={canonical} />
+  {jsonLd.map((obj) => (
+    <script type="application/ld+json" set:html={JSON.stringify(obj)} />
+  ))}
+  <script is:inline>
+  (function(){
+    window.__dgQ=0;
+    document.addEventListener('click',function(e){
+      var t=e.target;
+      while(t&&t!==document){
+        if(t.nodeType===1&&(t.hasAttribute('data-cta')||t.getAttribute('href')==='#download')){
+          e.preventDefault();
+          if(typeof window.__dgOpen==='function'){window.__dgOpen();}
+          else{window.__dgQ=1;}
+          return;
+        }
+        t=t.parentNode;
+      }
+    },true);
+  })();
+  </script>
+  <style is:global>
+    :root {
+      --bg: #0b0e14;
+      --bg-card: #121722;
+      --bg-elev: #182030;
+      --border: rgba(143, 163, 196, 0.18);
+      --border-hi: rgba(77, 227, 255, 0.38);
+      --text: #f1f5f9;
+      --muted: #94a9c9;
+      --gold: #ffd166;
+      --gold-dark: #0f141e;
+      --cyan: #4de3ff;
+      --radius: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; background: #0b0e14; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden; width: 100%; }
+    body { margin: 0; background: #0b0e14; color: #f1f5f9; line-height: 1.65; padding-bottom: 84px; overflow-x: hidden; width: 100%; word-break: break-word; overflow-wrap: break-word; }
+    @media (min-width: 768px) { body { padding-bottom: 0; } }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .wrap { max-width: 980px; width: 100%; margin: 0 auto; padding: 0 14px; }
+    @media (min-width: 640px) { .wrap { padding: 0 20px; } }
+
+    /* Header (narrow-screen & old-WebView safe) */
+    .hdr { position: sticky; top: 0; z-index: 40; background: #0b0e14; background: rgba(11, 14, 20, 0.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(143, 163, 196, 0.18); }
+    .hdr-top { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 8px 0; }
+    .brand { display: flex; align-items: center; font-weight: 700; font-size: 14px; color: #fff; min-width: 0; flex-shrink: 1; }
+    .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #ffd166; background: linear-gradient(135deg, #ffd166, #f59e0b); color: #0b0e14; font-weight: 900; font-size: 11px; letter-spacing: -0.5px; flex-shrink: 0; margin-right: 8px; }
+    .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hdr-actions { display: flex; align-items: center; flex-shrink: 0; margin-left: 8px; }
+    .cta-sm { display: inline-flex; align-items: center; justify-content: center; padding: 6px 11px; border-radius: 8px; background: #ffd166; color: #0f141e; font-size: 12.5px; font-weight: 700; border: 0; cursor: pointer; white-space: nowrap; }
+    @media (min-width: 420px) { .brand { font-size: 15px; } .cta-sm { padding: 7px 13px; font-size: 13px; } }
+    .cta-sm:hover { opacity: 0.92; }
+
+    /* Nav strip */
+    .nav-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .nav-strip::-webkit-scrollbar { display: none; }
+    .nav-pill { flex-shrink: 0; font-size: 12.5px; padding: 5px 11px; margin-right: 6px; border-radius: 999px; color: #94a9c9; border: 1px solid transparent; background: rgba(255,255,255,0.04); white-space: nowrap; }
+    .nav-pill:last-child { margin-right: 0; }
+    .nav-pill:hover { color: #fff; border-color: rgba(143, 163, 196, 0.22); }
+    .nav-pill.active { color: #4de3ff; border-color: rgba(77, 227, 255, 0.42); background: rgba(77, 227, 255, 0.1); font-weight: 600; }
+
+    /* Cards & Sections */
+    .sec { padding: 16px 0; }
+    .card { background: #121722; border: 1px solid rgba(143, 163, 196, 0.18); border-radius: 12px; padding: 16px; }
+    @media (min-width: 640px) { .card { padding: 20px; } }
+    .hero { padding: 20px 0 14px; }
+    .badge { display: inline-block; font-size: 12px; color: #4de3ff; background: rgba(77, 227, 255, 0.1); border: 1px solid rgba(77, 227, 255, 0.28); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; line-height: 1.4; }
+    h1 { font-size: 22px; line-height: 1.32; margin: 0 0 10px; color: #fff; font-weight: 800; letter-spacing: -0.01em; }
+    @media (min-width: 480px) { h1 { font-size: 26px; } }
+    @media (min-width: 768px) { h1 { font-size: 32px; } }
+    .hero-sub { font-size: 14.5px; color: #94a9c9; margin: 0 0 18px; max-width: 720px; line-height: 1.65; }
+    .hero-sub a { color: #4de3ff; text-decoration: underline; }
+    .cta-row { display: flex; flex-direction: column; align-items: stretch; }
+    .cta-row > * { margin-bottom: 10px; }
+    .cta-row > *:last-child { margin-bottom: 0; }
+    @media (min-width: 560px) {
+      .cta-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .cta-row > * { width: auto; margin-right: 10px; margin-bottom: 0; }
+      .cta-row > *:last-child { margin-right: 0; }
+    }
+    .cta-lg { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 12px 18px; border-radius: 10px; background: #ffd166; color: #0f141e; font-size: 15px; font-weight: 800; border: 0; cursor: pointer; text-align: center; }
+    .cta-lg:hover { opacity: 0.92; }
+    .cta-ghost { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 11px 16px; border-radius: 10px; background: rgba(77, 227, 255, 0.08); color: #4de3ff; font-size: 14px; font-weight: 600; border: 1px solid rgba(77, 227, 255, 0.32); cursor: pointer; text-align: center; }
+    .cta-ghost:hover { background: rgba(77, 227, 255, 0.14); }
+    @media (min-width: 560px) { .cta-lg, .cta-ghost { width: auto; } }
+    .meta-line { display: flex; flex-wrap: wrap; font-size: 12.5px; color: #94a9c9; margin-top: 14px; }
+    .meta-line > span { margin-right: 14px; margin-bottom: 4px; }
+
+    h2 { display: block; font-size: 18px; line-height: 1.4; color: #fff; margin: 0 0 14px; font-weight: 700; border-left: 4px solid #4de3ff; padding-left: 10px; }
+    h3 { font-size: 16px; line-height: 1.45; color: #fff; margin: 16px 0 8px; font-weight: 700; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; grid-gap: 12px; gap: 12px; }
+    @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; grid-gap: 12px; gap: 12px; }
+    @media (min-width: 680px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .step-card { background: #182030; border: 1px solid rgba(143, 163, 196, 0.18); border-radius: 10px; padding: 14px; min-width: 0; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: rgba(255, 209, 102, 0.15); color: #ffd166; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+    .step-title { font-size: 15px; font-weight: 700; color: #fff; margin: 0 0 6px; line-height: 1.4; }
+    .step-desc { font-size: 13.5px; color: #94a9c9; margin: 0; line-height: 1.65; }
+    .step-desc a { color: #4de3ff; text-decoration: underline; }
+
+    .prose-body { font-size: 14.5px; color: #cbd5e1; line-height: 1.75; }
+    .prose-body p { margin: 0 0 12px; }
+    .prose-body p:last-child { margin-bottom: 0; }
+    .prose-body a { color: #4de3ff; text-decoration: underline; }
+    .prose-body strong { color: #fff; }
+    .prose-body ul, .prose-body ol { margin: 8px 0 12px; padding-left: 20px; }
+    .prose-body li { margin-bottom: 6px; }
+    .prose-body h4 { font-size: 15px; color: #ffd166; margin: 14px 0 6px; }
+    .prose-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; display: block; overflow-x: auto; }
+    .prose-body th, .prose-body td { border: 1px solid rgba(143,163,196,0.2); padding: 8px 10px; text-align: left; }
+    .prose-body th { background: #182030; color: #fff; }
+
+    /* Native FAQ accordion (0 KB JS) */
+    details.faq-item { background: #121722; border: 1px solid rgba(143, 163, 196, 0.18); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+    details.faq-item[open] { border-color: rgba(77, 227, 255, 0.38); }
+    details.faq-item summary { list-style: none; padding: 13px 14px; font-size: 14.5px; font-weight: 600; color: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; line-height: 1.45; }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after { content: "+"; color: #4de3ff; font-size: 18px; font-weight: 700; flex-shrink: 0; margin-left: 10px; }
+    details.faq-item[open] summary::after { content: "−"; }
+    .faq-ans { padding: 12px 14px 14px; font-size: 13.5px; color: #94a9c9; border-top: 1px solid rgba(143,163,196,0.1); line-height: 1.65; }
+    .faq-ans a { color: #4de3ff; text-decoration: underline; }
+
+    /* Links list */
+    .link-card { display: block; background: #121722; border: 1px solid rgba(143, 163, 196, 0.18); border-radius: 10px; padding: 13px 14px; min-width: 0; }
+    .link-card:hover { border-color: rgba(77, 227, 255, 0.38); }
+    .link-card-title { font-size: 14.5px; font-weight: 600; color: #fff; margin: 0 0 4px; line-height: 1.4; }
+    .link-card-desc { font-size: 12.5px; color: #94a9c9; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+
+    .crumb { font-size: 12.5px; color: #94a9c9; margin: 12px 0 4px; display: flex; flex-wrap: wrap; align-items: center; }
+    .crumb > * { margin-right: 6px; margin-bottom: 2px; }
+    .crumb a:hover { color: #4de3ff; }
+
+    /* Footer */
+    .ftr { margin-top: 28px; padding: 20px 0 32px; border-top: 1px solid rgba(143, 163, 196, 0.18); font-size: 12.5px; color: #94a9c9; }
+    .ftr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .ftr-row > div { margin-bottom: 10px; }
+    .ftr-links { display: flex; flex-wrap: wrap; }
+    .ftr-links a { margin-right: 14px; margin-bottom: 4px; }
+    .ftr-links a:hover { color: #4de3ff; }
+
+    /* Mobile sticky bottom bar */
+    .mob-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 10px 14px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); background: #0b0e14; background: rgba(11, 14, 20, 0.97); border-top: 1px solid rgba(143, 163, 196, 0.22); display: flex; align-items: center; }
+    .mob-bar .cta-lg { width: 100%; padding: 11px 14px; font-size: 15px; }
+    @media (min-width: 768px) { .mob-bar { display: none; } }
+
+    /* Back to top */
+    .btt { position: fixed; right: 14px; bottom: 82px; z-index: 42; width: 38px; height: 38px; border-radius: 50%; background: #182030; border: 1px solid rgba(77, 227, 255, 0.4); color: #4de3ff; font-size: 16px; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    @media (min-width: 768px) { .btt { bottom: 24px; right: 24px; } }
+    .btt.show { display: flex; }
+
+    /* Modal (explicit top/right/bottom/left for old WebView) */
+    #dg-ov { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 999999; background: rgba(8, 11, 18, 0.8); display: none; align-items: center; justify-content: center; padding: 16px; }
+    #dg-ov.open { display: flex; }
+    .dg-box { background: #141a26; color: #fff; border: 1px solid rgba(143,163,196,0.24); border-radius: 14px; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px; }
+    @media (min-width: 768px) { .dg-box { max-width: 660px; } }
+    @media (max-width: 640px) { #dg-ov { align-items: flex-end; padding: 0; } .dg-box { max-width: 100%; border-radius: 16px 16px 0 0; padding: 18px 16px 22px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); } }
+    .dg-title { text-align: center; font-size: 17px; font-weight: 700; margin: 0 0 14px; }
+    .dg-grid { display: flex; flex-direction: column; }
+    @media (min-width: 768px) { .dg-grid { flex-direction: row; align-items: flex-start; } .dg-col { flex: 1; min-width: 0; margin-right: 16px; } }
+    .dg-grp-lbl { font-size: 13px; font-weight: 700; margin: 0 0 8px; }
+    .dg-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 13px; border-radius: 9px; margin-bottom: 8px; color: #fff; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.05); border: 1px solid rgba(143,163,196,0.2); cursor: pointer; }
+    .dg-btn.rec { background: rgba(255, 209, 102, 0.13); border-color: rgba(255, 209, 102, 0.48); }
+    .dg-btn-sub { font-size: 12px; color: #94a9c9; font-weight: 400; margin-left: 8px; flex-shrink: 0; }
+    .dg-qr { display: none; }
+    @media (min-width: 768px) { .dg-qr { display: flex; flex-direction: column; align-items: center; width: 196px; flex-shrink: 0; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(143, 163, 196, 0.18); text-align: center; } }
+    .dg-qr-box { width: 148px; height: 148px; background: #fff; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 8px 0; }
+    .dg-qr-box svg { width: 100%; height: 100%; display: block; }
+    .dg-close { margin-top: 10px; width: 100%; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(143, 163, 196, 0.2); color: #94a9c9; font-size: 14px; cursor: pointer; }
+    .dg-close:hover { color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="wrap">
+      <div class="hdr-top">
+        <a href="/" class="brand">
+          <span class="brand-mark">OKX</span>
+          <span class="brand-name">欧易下载中心</span>
+        </a>
+        <div class="hdr-actions">
+          <button type="button" class="cta-sm" data-cta="true">下载入口</button>
+        </div>
+      </div>
+      <nav class="nav-strip" aria-label="主导航">
+        {navItems.map((n) => (
+          <a href={n.href} class:list={['nav-pill', { active: currentPath === n.href }]}>
+            {n.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <slot />
+  </main>
+
+  <footer class="ftr">
+    <div class="wrap">
+      <div class="ftr-row">
+        <div>
+          © 2026 ouyipc.com · 仅整理访问入口与使用教程，不处理登录或资金操作。
+        </div>
+        <div class="ftr-links">
+          {footerLinks.map((l) => (
+            <a href={l.href}>{l.label}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="mob-bar">
+    <button type="button" class="cta-lg" data-cta="true">⚡ 立即获取正版下载 / 访问入口</button>
+  </div>
+
+  <button type="button" class="btt" id="btt-btn" aria-label="返回顶部">↑</button>
+
+  <div id="dg-ov" role="dialog" aria-modal="true" aria-label="访问入口">
+    <div class="dg-box">
+      <div class="dg-title">查看访问入口</div>
+      <div id="dg-body"></div>
+      <button type="button" class="dg-close" id="dg-close">关闭窗口</button>
+    </div>
+  </div>
+
+  <script is:inline>
+  (function(){
+    var ENDPOINTS=['/return.json','https://ooo.clickwar.app/return.json'];
+    var CACHE_KEY='__dg_okx_v1',CACHE_TTL=300000;
+    var cached=null,inflight=null,intlOpen=false;
+    try{
+      var raw=sessionStorage.getItem(CACHE_KEY);
+      if(raw){var o=JSON.parse(raw);if(o&&o.cfg&&Date.now()-o.ts<CACHE_TTL)cached=o.cfg;}
+    }catch(_){}
+
+    function getOne(url,ms){
+      return new Promise(function(resolve,reject){
+        var done=false,x=new XMLHttpRequest();
+        var t=setTimeout(function(){if(!done){done=true;try{x.abort();}catch(_){}reject(new Error('timeout'));}},ms);
+        x.onreadystatechange=function(){
+          if(x.readyState!==4||done)return;
+          done=true;clearTimeout(t);
+          if(x.status>=200&&x.status<300){
+            try{
+              var d=JSON.parse(x.responseText);
+              if(d&&d.web&&d.web.china&&d.android&&d.android.china){resolve(d);return;}
+            }catch(_){}
+          }
+          reject(new Error('bad'));
+        };
+        try{x.open('GET',url,true);x.setRequestHeader('Accept','application/json');x.send();}catch(e){if(!done){done=true;clearTimeout(t);reject(e);}}
+      });
+    }
+
+    function loadCfg(force){
+      if(cached&&!force)return Promise.resolve(cached);
+      if(inflight&&!force)return inflight;
+      inflight=new Promise(function(resolve,reject){
+        var settled=false,rem=ENDPOINTS.length;
+        ENDPOINTS.forEach(function(u){
+          getOne(u,7000).then(function(cfg){
+            if(settled)return;
+            settled=true;cached=cfg;inflight=null;
+            try{sessionStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),cfg:cfg}));}catch(_){}
+            resolve(cfg);
+          }).catch(function(){
+            rem--;
+            if(!settled&&rem<=0){settled=true;inflight=null;reject(new Error('all_failed'));}
+          });
+        });
+      });
+      return inflight;
+    }
+
+    function drawQr(url){
+      if(window.innerWidth<768||!url)return;
+      var render=function(fn){
+        var box=document.getElementById('dg-qr-box');
+        if(!box)return;
+        try{var g=fn(0,'M');g.addData(url);g.make();box.innerHTML=g.createSvgTag({scalable:true,margin:1});}catch(_){}
+      };
+      if(typeof window.qrcode==='function'){render(window.qrcode);return;}
+      var s=document.getElementById('dg-qr-lib');
+      if(!s){s=document.createElement('script');s.id='dg-qr-lib';s.src='/qr.js';s.async=true;document.head.appendChild(s);}
+      s.addEventListener('load',function(){if(typeof window.qrcode==='function')render(window.qrcode);});
+    }
+
+    function row(label,sub,url,isDl,rec){
+      var h=String(url||'').replace(/"/g,'&quot;');
+      var tgt=isDl?'':' target="_blank" rel="noopener noreferrer"';
+      return '<a href="'+h+'"'+tgt+' class="dg-btn'+(rec?' rec':'')+'"><span>'+label+(rec?' 🔥':'')+'</span><span class="dg-btn-sub">'+sub+'</span></a>';
+    }
+
+    function render(cfg){
+      var b=document.getElementById('dg-body');if(!b)return;
+      var wCn=cfg.web.china,aCn=cfg.android.china,wGl=cfg.web.global||wCn,aGl=cfg.android.global||aCn;
+      b.innerHTML='<div class="dg-grid"><div class="dg-col">'
+        +'<div class="dg-grp-lbl" style="color:#ffd166;">【推荐】 国内直连线路</div>'
+        +row('访问官网入口','推荐线路',wCn,false,true)
+        +row('安卓 APK 下载','正版安装包',aCn,true,true)
+        +row('苹果 iOS 下载','需先注册或登录',wCn,false,false)
+        +'<div id="dg-intl-tog" style="display:flex;justify-content:space-between;align-items:center;color:#4de3ff;font-size:13px;font-weight:700;margin:12px 0 8px;cursor:pointer;"><span>【国际】 国际版（需国际网络）</span><span>▼</span></div>'
+        +'<div id="dg-intl-box" style="display:'+(intlOpen?'block':'none')+';">'
+        +row('国际版网页入口','全球节点',wGl,false,false)
+        +row('安卓全球版','全球通用',aGl,true,false)
+        +'</div></div>'
+        +'<div class="dg-qr"><div style="font-size:13px;font-weight:700;color:#ffd166;">手机扫码下载 APK</div>'
+        +'<div class="dg-qr-box" id="dg-qr-box"><span style="color:#64748b;font-size:12px;">生成中…</span></div>'
+        +'<div style="font-size:11.5px;color:#8fa3c4;line-height:1.45;">请用手机浏览器/相机扫码</div></div></div>';
+      var tog=document.getElementById('dg-intl-tog');
+      if(tog)tog.onclick=function(){intlOpen=!intlOpen;document.getElementById('dg-intl-box').style.display=intlOpen?'block':'none';};
+      drawQr(aCn);
+    }
+
+    function openModal(){
+      var ov=document.getElementById('dg-ov'),b=document.getElementById('dg-body');
+      if(!ov||!b)return;
+      ov.classList.add('open');
+      document.body.style.overflow='hidden';
+      if(cached){render(cached);return;}
+      b.innerHTML='<div style="padding:26px 10px;text-align:center;color:#8fa3c4;font-size:14px;">正在加载推荐线路…</div>';
+      loadCfg(false).then(function(cfg){if(ov.classList.contains('open'))render(cfg);}).catch(function(){
+        b.innerHTML='<div style="padding:22px 10px;text-align:center;color:#8fa3c4;font-size:14px;">推荐线路暂时无法加载<br><button type="button" id="dg-retry" style="margin-top:12px;padding:8px 18px;border-radius:8px;border:1px solid #ffd166;background:rgba(255,209,102,0.12);color:#ffd166;cursor:pointer;">重试</button></div>';
+        var r=document.getElementById('dg-retry');
+        if(r)r.onclick=function(){cached=null;loadCfg(true).then(function(c){if(ov.classList.contains('open'))render(c);});};
+      });
+    }
+
+    function closeModal(){
+      var ov=document.getElementById('dg-ov');
+      if(ov)ov.classList.remove('open');
+      document.body.style.overflow='';
+    }
+
+    window.__dgOpen=openModal;
+    var ov=document.getElementById('dg-ov'),cl=document.getElementById('dg-close');
+    if(ov)ov.onclick=function(e){if(e.target===ov)closeModal();};
+    if(cl)cl.onclick=closeModal;
+    if(window.__dgQ){window.__dgQ=0;openModal();}
+    loadCfg(false).catch(function(){});
+
+    var btt=document.getElementById('btt-btn');
+    if(btt){
+      window.addEventListener('scroll',function(){btt.classList.toggle('show',window.scrollY>360);},{passive:true});
+      btt.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
+    }
+
+    function loadUmami(){
+      var s=document.createElement('script');
+      s.async=true;s.defer=true;s.src='/u/script.js';
+      s.setAttribute('data-host-url','/u');
+      s.setAttribute('data-website-id','54d9ce46-8453-42cf-bdc9-82f945e64358');
+      document.head.appendChild(s);
+    }
+    if(document.readyState==='complete'){setTimeout(loadUmami,1200);}
+    else{window.addEventListener('load',function(){setTimeout(loadUmami,1200);});}
+  })();
+  </script>
+</body>
+</html>

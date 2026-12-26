@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "include": [
+    "/return.json",
+    "/u/*"
+  ],
+  "exclude": []
+}

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_URL } from '../lib/siteData';
+---
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的页面不存在，请返回首页获取最新安全入口与客户端下载指南。"
+  canonical={`${SITE_URL}/404.html`}
+  noindex={true}
+>
+  <section class="hero" style="text-align:center;padding:48px 0;">
+    <div class="badge">404 Not Found</div>
+    <h1>页面未找到</h1>
+    <p class="hero-sub" style="margin:0 auto 20px;">您访问的链接可能已更新，请返回首页或直接获取最新安全直连入口。</p>
+    <div class="cta-row" style="justify-content:center;">
+      <a href="/" class="cta-lg">返回首页</a>
+      <button type="button" class="cta-ghost" data-cta="true">⚡ 获取最新访问入口</button>
+    </div>
+  </section>
+</BaseLayout>

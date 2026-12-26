@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentPage from '../components/ContentPage.astro';
+import {
+  getAllContentSlugs,
+  getPageContentBySlug,
+  buildBreadcrumbs,
+  getRelatedPages,
+  stripHtml,
+  SITE_URL,
+} from '../lib/siteData';
+
+export function getStaticPaths() {
+  return getAllContentSlugs()
+    .filter((parts) => !(parts.length === 1 && parts[0] === 'homepage'))
+    .map((parts) => ({
+      params: { slug: parts.join('/') },
+      props: { slugParts: parts },
+    }));
+}
+
+const { slugParts } = Astro.props as { slugParts: string[] };
+const slugStr = slugParts.join('/');
+const content = getPageContentBySlug(slugParts);
+const breadcrumbs = buildBreadcrumbs(slugParts);
+const related = getRelatedPages(slugStr, 6);
+
+const title = content.metadata?.title || content.hero?.title || slugStr;
+const description = stripHtml(content.metadata?.description || content.hero?.subtitle || '');
+const keywords = content.metadata?.keywords || '';
+const canonical = `${SITE_URL}/${slugStr}/`;
+
+const jsonLd: Record<string, any>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: 'zh-CN',
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: b.label,
+        item: `${SITE_URL}${b.href}`,
+      })),
+    },
+  },
+];
+if (content.faq?.items?.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: content.faq.items.map((item: any) => ({
+      '@type': 'Question',
+      name: item.question || item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: stripHtml(item.answer || item.a),
+      },
+    })),
+  });
+}
+---
+<BaseLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+  canonical={canonical}
+  currentPath={`/${slugStr}/`}
+  jsonLd={jsonLd}
+>
+  <ContentPage content={content} breadcrumbs={breadcrumbs} related={related} />
+</BaseLayout>

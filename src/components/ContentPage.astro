@@ -1,0 +1,212 @@
+---
+export interface Props {
+  content: any;
+  breadcrumbs?: { label: string; href: string }[];
+  related?: { title: string; desc: string; href: string }[];
+  isHome?: boolean;
+  badgeText?: string;
+}
+
+const { content, breadcrumbs = [], related = [], isHome = false, badgeText = 'OKX 安全直连 · 2026' } = Astro.props;
+const hero = content.hero || {};
+const intro = content.intro;
+const features = content.features;
+const section3 = content.section3;
+const sections = Array.isArray(content.sections) ? content.sections : [];
+const steps = Array.isArray(content.steps) ? content.steps : [];
+const seoArticle = content.seoArticle;
+const faq = content.faq;
+const children = Array.isArray(content.children) ? content.children : [];
+const tutorialCategories = Array.isArray(content.tutorialCategories) ? content.tutorialCategories : [];
+const ensureSlash = (h: string) => {
+  if (!h || h.startsWith('http') || h.startsWith('#')) return h;
+  return h.endsWith('/') ? h : `${h}/`;
+};
+---
+
+{!isHome && breadcrumbs.length > 0 && (
+  <div class="crumb">
+    {breadcrumbs.map((c, idx) => (
+      <>
+        {idx > 0 && <span>/</span>}
+        {idx < breadcrumbs.length - 1 ? (
+          <a href={ensureSlash(c.href)}>{c.label}</a>
+        ) : (
+          <span style="color:#f1f5f9;">{c.label}</span>
+        )}
+      </>
+    ))}
+  </div>
+)}
+
+<section class="hero">
+  <div class="badge">{content.badge || badgeText}</div>
+  <h1>{hero.title || content.metadata?.title}</h1>
+  {hero.subtitle && <p class="hero-sub" set:html={hero.subtitle} />}
+  <div class="cta-row">
+    <button type="button" class="cta-lg" data-cta="true">
+      {hero.cta || '⚡ 获取安全直连入口 / 下载 APK'}
+    </button>
+    <button type="button" class="cta-ghost" data-cta="true">
+      查看备用节点与电脑版
+    </button>
+  </div>
+  <div class="meta-line">
+    {content.publishDate && <span>更新日期：{content.publishDate}</span>}
+    <span>支持：Android APK / iOS / Windows / Mac / 网页版</span>
+  </div>
+</section>
+
+{tutorialCategories.length > 0 && tutorialCategories.map((cat: any) => (
+  <section class="sec">
+    <h2>{cat.name}</h2>
+    <div class="grid-3">
+      {(cat.items || []).map((item: any) => (
+        <a href={ensureSlash(item.href)} class="link-card">
+          <div class="link-card-title">{item.title}</div>
+          {item.desc && <p class="link-card-desc">{item.desc}</p>}
+        </a>
+      ))}
+    </div>
+  </section>
+))}
+
+{children.length > 0 && (
+  <section class="sec">
+    <div class="grid-2">
+      {children.map((ch: any) => (
+        <a href={ensureSlash(ch.href)} class="link-card">
+          <div class="link-card-title">{ch.label}</div>
+          {ch.desc && <p class="link-card-desc">{ch.desc}</p>}
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+{intro && (
+  <section class="sec">
+    <div class="card">
+      {intro.title && <h2>{intro.title}</h2>}
+      <div class="prose-body">
+        {Array.isArray(intro.content)
+          ? intro.content.map((p: string) => <p set:html={p} />)
+          : intro.content && <div set:html={intro.content} />}
+      </div>
+    </div>
+  </section>
+)}
+
+{steps.length > 0 && (
+  <section class="sec">
+    <div class="card">
+      <h2>操作步骤清单</h2>
+      <div class="grid-3">
+        {steps.map((st: any, idx: number) => (
+          <div class="step-card">
+            <div class="step-num">{idx + 1}</div>
+            <h3 class="step-title">{st.title}</h3>
+            <p class="step-desc" set:html={st.content || st.detail || st.desc || ''} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{sections.map((sec: any) => (
+  <section class="sec">
+    <div class="card">
+      {(sec.title || sec.h2) && <h2>{sec.title || sec.h2}</h2>}
+      {sec.description && <div class="prose-body" style="margin-bottom:12px;" set:html={sec.description} />}
+      {sec.content && <div class="prose-body" set:html={sec.content} />}
+      {Array.isArray(sec.paragraphs) && (
+        <div class="prose-body">
+          {sec.paragraphs.map((p: string) => <p set:html={p} />)}
+        </div>
+      )}
+      {Array.isArray(sec.bullets) && sec.bullets.length > 0 && (
+        <div class="prose-body">
+          <ul>
+            {sec.bullets.map((b: string) => <li set:html={b} />)}
+          </ul>
+        </div>
+      )}
+      {Array.isArray(sec.steps) && sec.steps.length > 0 && (
+        <div class="grid-3" style="margin-top:14px;">
+          {sec.steps.map((st: any, sIdx: number) => (
+            <div class="step-card">
+              <div class="step-num">{sIdx + 1}</div>
+              <h3 class="step-title">{st.title}</h3>
+              <p class="step-desc" set:html={st.content || st.desc || ''} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+))}
+
+{seoArticle && (
+  <section class="sec">
+    <div class="card">
+      {seoArticle.title && <h2>{seoArticle.title}</h2>}
+      {(seoArticle.sections || []).map((s: any) => (
+        <div style="margin-bottom:16px;">
+          {s.heading && <h3>{s.heading}</h3>}
+          <div class="prose-body" set:html={s.content} />
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{features && features.items && features.items.length > 0 && (
+  <section class="sec">
+    <h2>{features.title || '核心优势与功能'}</h2>
+    <div class="grid-2">
+      {features.items.map((item: any, idx: number) => (
+        <div class="step-card">
+          <div class="step-num">{idx + 1}</div>
+          <h3 class="step-title">{item.title}</h3>
+          <p class="step-desc" set:html={item.description} />
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{section3 && (
+  <section class="sec">
+    <div class="card">
+      {section3.title && <h2>{section3.title}</h2>}
+      <div class="prose-body" set:html={section3.content} />
+    </div>
+  </section>
+)}
+
+{faq && faq.items && faq.items.length > 0 && (
+  <section class="sec">
+    <h2>{faq.title || '常见问题解答'}</h2>
+    {faq.items.map((f: any, idx: number) => (
+      <details class="faq-item" open={idx === 0}>
+        <summary>{f.question || f.q}</summary>
+        <div class="faq-ans" set:html={f.answer || f.a} />
+      </details>
+    ))}
+  </section>
+)}
+
+{related.length > 0 && (
+  <section class="sec">
+    <h2>相关入口与推荐阅读</h2>
+    <div class="grid-2">
+      {related.map((item) => (
+        <a href={ensureSlash(item.href)} class="link-card">
+          <div class="link-card-title">{item.title}</div>
+          {item.desc && <p class="link-card-desc">{item.desc}</p>}
+        </a>
+      ))}
+    </div>
+  </section>
+)}

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentPage from '../components/ContentPage.astro';
+import { getPageContentBySlug, getRelatedPages, stripHtml, SITE_URL } from '../lib/siteData';
+
+const content = getPageContentBySlug(['homepage']);
+const title = content.metadata?.title || 'OKX 入口';
+const description = stripHtml(content.metadata?.description || content.hero?.subtitle || '');
+const related = getRelatedPages('homepage', 8);
+
+const jsonLd: Record<string, any>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: content.jsonLd?.name || title,
+    url: `${SITE_URL}/`,
+    description: stripHtml(content.jsonLd?.description || description),
+  },
+];
+if (content.faq?.items?.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: content.faq.items.map((item: any) => ({
+      '@type': 'Question',
+      name: item.question || item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: stripHtml(item.answer || item.a),
+      },
+    })),
+  });
+}
+---
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={`${SITE_URL}/`}
+  currentPath="/"
+  jsonLd={jsonLd}
+>
+  <ContentPage content={content} related={related} isHome={true} />
+</BaseLayout>
