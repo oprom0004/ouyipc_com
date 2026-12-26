@@ -3,11 +3,11 @@ const RJ_UPSTREAMS = [
   'https://cfgreturn.pages.dev/return.json'
 ];
 const RJ_FRESH_MS = 60 * 1000;
-const RJ_STALE_MS = 10 * 60 * 1000;
+const RJ_STALE_MS = 6 * 3600 * 1000;
 
 async function fetchUpstream(u) {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 5000);
+  const t = setTimeout(() => ac.abort(), 8000);
   try {
     const res = await fetch(u, { headers: { Accept: 'application/json' }, signal: ac.signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
