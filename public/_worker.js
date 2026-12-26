@@ -5,9 +5,9 @@ const RJ_UPSTREAMS = [
 const RJ_FRESH_MS = 60 * 1000;
 const RJ_STALE_MS = 6 * 3600 * 1000;
 
-async function fetchUpstream(u) {
+async function fetchUpstream(u, timeoutMs = 8000) {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 8000);
+  const t = setTimeout(() => ac.abort(), timeoutMs);
   try {
     const res = await fetch(u, { headers: { Accept: 'application/json' }, signal: ac.signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -20,17 +20,53 @@ async function fetchUpstream(u) {
   }
 }
 
-async function refreshReturn(cache, key) {
-  const txt = await Promise.any(RJ_UPSTREAMS.map(fetchUpstream));
+async function refreshReturn(cache, key, timeoutMs = 8000) {
+  const txt = await Promise.any(RJ_UPSTREAMS.map((u) => fetchUpstream(u, timeoutMs)));
   await cache.put(key, new Response(txt, {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'public, max-age=21600',
       'x-cached-at': String(Date.now())
     }
   }));
   return txt;
+}
+
+async function getReturnText(url, ctx, waitBudgetMs) {
+  const cache = caches.default;
+  const key = new Request(url.origin + '/__return_cache__', { method: 'GET' });
+  const hit = await cache.match(key);
+  const hitText = hit ? await hit.text() : null;
+
+  if (hitText !== null) {
+    const age = Date.now() - Number(hit.headers.get('x-cached-at') || 0);
+    if (age >= RJ_FRESH_MS) {
+      ctx.waitUntil(refreshReturn(cache, key, 8000).catch(() => {}));
+    }
+    if (age < RJ_STALE_MS) return hitText;
+  }
+
+  // Cold cache: if called for HTML injection, cap wait at waitBudgetMs so HTML never stalls
+  if (waitBudgetMs > 0) {
+    try {
+      const p = refreshReturn(cache, key, 8000);
+      ctx.waitUntil(p.catch(() => {}));
+      const race = await Promise.race([
+        p,
+        new Promise((resolve) => setTimeout(() => resolve(null), waitBudgetMs))
+      ]);
+      return race || hitText;
+    } catch (_) {
+      return hitText;
+    }
+  }
+
+  try {
+    return await refreshReturn(cache, key, 8000);
+  } catch (_) {
+    return hitText;
+  }
 }
 
 export default {
@@ -38,37 +74,13 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/return.json') {
-      const cache = caches.default;
-      const key = new Request(url.origin + '/__return_cache__', { method: 'GET' });
-      const hit = await cache.match(key);
-      const hitText = hit ? await hit.text() : null;
-      let txt = null;
-
-      if (hitText !== null) {
-        const age = Date.now() - Number(hit.headers.get('x-cached-at') || 0);
-        if (age < RJ_FRESH_MS) {
-          txt = hitText;
-        } else if (age < RJ_STALE_MS) {
-          txt = hitText;
-          ctx.waitUntil(refreshReturn(cache, key).catch(() => {}));
-        }
-      }
-
-      if (txt === null) {
-        try {
-          txt = await refreshReturn(cache, key);
-        } catch (_) {
-          txt = hitText;
-        }
-      }
-
+      const txt = await getReturnText(url, ctx, 0);
       if (txt === null) {
         return new Response('{"error":"upstream_unavailable"}', {
           status: 502,
           headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }
         });
       }
-
       return new Response(txt, {
         status: 200,
         headers: {
@@ -110,6 +122,23 @@ export default {
       return new Response(upstream.body, { status: upstream.status, headers: resHeaders });
     }
 
-    return env.ASSETS.fetch(request);
+    // For HTML pages: inject live edge-cached return.json so modal opens in 0ms with 0 extra RTT
+    const assetRes = await env.ASSETS.fetch(request);
+    const ct = assetRes.headers.get('content-type') || '';
+    if (request.method === 'GET' && assetRes.status === 200 && ct.includes('text/html')) {
+      const txt = await getReturnText(url, ctx, 450);
+      if (txt) {
+        const safeJson = txt.replace(/</g, '\\u003c');
+        const inject = `<script>window.__DG_INIT__=${safeJson};</script>`;
+        return new HTMLRewriter()
+          .on('head', {
+            element(el) {
+              el.append(inject, { html: true });
+            }
+          })
+          .transform(assetRes);
+      }
+    }
+    return assetRes;
   }
 };

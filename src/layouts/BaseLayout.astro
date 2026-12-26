@@ -1,4 +1,5 @@
 ---
+import DownloadGateway from '../components/DownloadGateway.astro';
 export interface Props {
   title: string;
   description: string;
@@ -45,7 +46,7 @@ const footerLinks: { label: string; href: string }[] = [{"label": "首页", "hre
     document.addEventListener('click',function(e){
       var t=e.target;
       while(t&&t!==document){
-        if(t.nodeType===1&&(t.hasAttribute('data-cta')||t.getAttribute('href')==='#download')){
+        if(t.nodeType===1&&(t.hasAttribute('data-cta')||t.hasAttribute('data-open-gateway')||(t.classList&&t.classList.contains('js-download-gateway-trigger'))||t.getAttribute('href')==='#download')){
           e.preventDefault();
           if(typeof window.__dgOpen==='function'){window.__dgOpen();}
           else{window.__dgQ=1;}
@@ -188,156 +189,10 @@ const footerLinks: { label: string; href: string }[] = [{"label": "首页", "hre
     @media (min-width: 768px) { .btt { bottom: 24px; right: 24px; } }
     .btt.show { display: flex; }
 
-    /* Modal (explicit top/right/bottom/left for old WebView) */
-    #dg-ov { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 999999; background: rgba(8, 11, 18, 0.8); display: none; align-items: center; justify-content: center; padding: 16px; }
-    #dg-ov.open { display: flex; }
-    .dg-box { background: #141a26; color: #fff; border: 1px solid rgba(143,163,196,0.24); border-radius: 14px; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px; }
-    @media (min-width: 768px) { .dg-box { max-width: 660px; } }
-    @media (max-width: 640px) { #dg-ov { align-items: flex-end; padding: 0; } .dg-box { max-width: 100%; border-radius: 16px 16px 0 0; padding: 18px 16px 22px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); } }
-    .dg-title { text-align: center; font-size: 17px; font-weight: 700; margin: 0 0 14px; }
-    .dg-grid { display: flex; flex-direction: column; }
-    @media (min-width: 768px) { .dg-grid { flex-direction: row; align-items: flex-start; } .dg-col { flex: 1; min-width: 0; margin-right: 16px; } }
-    .dg-grp-lbl { font-size: 13px; font-weight: 700; margin: 0 0 8px; }
-    .dg-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 13px; border-radius: 9px; margin-bottom: 8px; color: #fff; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.05); border: 1px solid rgba(143,163,196,0.2); cursor: pointer; }
-    .dg-btn.rec { background: rgba(255, 209, 102, 0.13); border-color: rgba(255, 209, 102, 0.48); }
-    .dg-btn-sub { font-size: 12px; color: #94a9c9; font-weight: 400; margin-left: 8px; flex-shrink: 0; }
-    .dg-qr { display: none; }
-    @media (min-width: 768px) { .dg-qr { display: flex; flex-direction: column; align-items: center; width: 196px; flex-shrink: 0; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(143, 163, 196, 0.18); text-align: center; } }
-    .dg-qr-box { width: 148px; height: 148px; background: #fff; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 8px 0; }
-    .dg-qr-box svg { width: 100%; height: 100%; display: block; }
-    .dg-close { margin-top: 10px; width: 100%; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(143, 163, 196, 0.2); color: #94a9c9; font-size: 14px; cursor: pointer; }
-    .dg-close:hover { color: #fff; }
   </style>
 </head>
 <body>
-  <div id="dg-ov" role="dialog" aria-modal="true" aria-label="访问入口">
-    <div class="dg-box">
-      <div class="dg-title">查看访问入口</div>
-      <div id="dg-body"></div>
-      <button type="button" class="dg-close" id="dg-close">关闭窗口</button>
-    </div>
-  </div>
-  <script is:inline>
-  (function(){
-    var ENDPOINTS=['/return.json','https://ooo.clickwar.app/return.json'];
-    var CACHE_KEY='__dg_okx_v1',CACHE_TTL=300000;
-    var cached=null,inflight=null,intlOpen=false;
-    try{
-      var raw=sessionStorage.getItem(CACHE_KEY);
-      if(raw){var o=JSON.parse(raw);if(o&&o.cfg&&Date.now()-o.ts<CACHE_TTL)cached=o.cfg;}
-    }catch(_){}
-
-    function getOne(url,ms){
-      return new Promise(function(resolve,reject){
-        var done=false,x=new XMLHttpRequest();
-        var t=setTimeout(function(){if(!done){done=true;try{x.abort();}catch(_){}reject(new Error('timeout'));}},ms);
-        x.onreadystatechange=function(){
-          if(x.readyState!==4||done)return;
-          done=true;clearTimeout(t);
-          if(x.status>=200&&x.status<300){
-            try{
-              var d=JSON.parse(x.responseText);
-              if(d&&d.web&&d.web.china&&d.android&&d.android.china){resolve(d);return;}
-            }catch(_){}
-          }
-          reject(new Error('bad'));
-        };
-        try{x.open('GET',url,true);x.setRequestHeader('Accept','application/json');x.send();}catch(e){if(!done){done=true;clearTimeout(t);reject(e);}}
-      });
-    }
-
-    function loadCfg(force){
-      if(cached&&!force)return Promise.resolve(cached);
-      if(inflight&&!force)return inflight;
-      inflight=new Promise(function(resolve,reject){
-        var settled=false,rem=ENDPOINTS.length;
-        ENDPOINTS.forEach(function(u){
-          getOne(u,9000).then(function(cfg){
-            if(settled)return;
-            settled=true;cached=cfg;inflight=null;
-            try{sessionStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),cfg:cfg}));}catch(_){}
-            resolve(cfg);
-          }).catch(function(){
-            rem--;
-            if(!settled&&rem<=0){settled=true;inflight=null;reject(new Error('all_failed'));}
-          });
-        });
-      });
-      return inflight;
-    }
-
-    function drawQr(url){
-      if(window.innerWidth<768||!url)return;
-      var render=function(fn){
-        var box=document.getElementById('dg-qr-box');
-        if(!box)return;
-        try{var g=fn(0,'M');g.addData(url);g.make();box.innerHTML=g.createSvgTag({scalable:true,margin:1});}catch(_){}
-      };
-      if(typeof window.qrcode==='function'){render(window.qrcode);return;}
-      var s=document.getElementById('dg-qr-lib');
-      if(!s){s=document.createElement('script');s.id='dg-qr-lib';s.src='/qr.js';s.async=true;document.head.appendChild(s);}
-      s.addEventListener('load',function(){if(typeof window.qrcode==='function')render(window.qrcode);});
-    }
-
-    function row(label,sub,url,isDl,rec){
-      var h=String(url||'').replace(/"/g,'&quot;');
-      var tgt=isDl?'':' target="_blank" rel="noopener noreferrer"';
-      return '<a href="'+h+'"'+tgt+' class="dg-btn'+(rec?' rec':'')+'"><span>'+label+(rec?' 🔥':'')+'</span><span class="dg-btn-sub">'+sub+'</span></a>';
-    }
-
-    function render(cfg){
-      var b=document.getElementById('dg-body');if(!b)return;
-      var wCn=cfg.web.china,aCn=cfg.android.china,wGl=cfg.web.global||wCn,aGl=cfg.android.global||aCn;
-      b.innerHTML='<div class="dg-grid"><div class="dg-col">'
-        +'<div class="dg-grp-lbl" style="color:#ffd166;">【推荐】 国内直连线路</div>'
-        +row('访问官网入口','推荐线路',wCn,false,true)
-        +row('安卓 APK 下载','正版安装包',aCn,true,true)
-        +row('苹果 iOS 下载','需先注册或登录',wCn,false,false)
-        +'<div id="dg-intl-tog" style="display:flex;justify-content:space-between;align-items:center;color:#4de3ff;font-size:13px;font-weight:700;margin:12px 0 8px;cursor:pointer;"><span>【国际】 国际版（需国际网络）</span><span>▼</span></div>'
-        +'<div id="dg-intl-box" style="display:'+(intlOpen?'block':'none')+';">'
-        +row('国际版网页入口','全球节点',wGl,false,false)
-        +row('安卓全球版','全球通用',aGl,true,false)
-        +'</div></div>'
-        +'<div class="dg-qr"><div style="font-size:13px;font-weight:700;color:#ffd166;">手机扫码下载 APK</div>'
-        +'<div class="dg-qr-box" id="dg-qr-box"><span style="color:#64748b;font-size:12px;">生成中…</span></div>'
-        +'<div style="font-size:11.5px;color:#8fa3c4;line-height:1.45;">请用手机浏览器/相机扫码</div></div></div>';
-      var tog=document.getElementById('dg-intl-tog');
-      if(tog)tog.onclick=function(){intlOpen=!intlOpen;document.getElementById('dg-intl-box').style.display=intlOpen?'block':'none';};
-      drawQr(aCn);
-    }
-
-    function openModal(){
-      var ov=document.getElementById('dg-ov'),b=document.getElementById('dg-body');
-      if(!ov||!b)return;
-      ov.classList.add('open');
-      document.body.style.overflow='hidden';
-      if(cached){render(cached);return;}
-      b.innerHTML='<div style="padding:26px 10px;text-align:center;color:#8fa3c4;font-size:14px;">正在加载推荐线路…</div>';
-      var showFail=function(){
-        if(!ov.classList.contains('open'))return;
-        b.innerHTML='<div style="padding:22px 10px;text-align:center;color:#8fa3c4;font-size:14px;">推荐线路暂时无法加载<br><button type="button" id="dg-retry" style="margin-top:12px;padding:8px 18px;border-radius:8px;border:1px solid #ffd166;background:rgba(255,209,102,0.12);color:#ffd166;cursor:pointer;">重试</button></div>';
-        var r=document.getElementById('dg-retry');
-        if(r)r.onclick=function(){cached=null;openModal();};
-      };
-      loadCfg(false).then(function(cfg){if(ov.classList.contains('open'))render(cfg);}).catch(function(){
-        loadCfg(true).then(function(cfg){if(ov.classList.contains('open'))render(cfg);}).catch(showFail);
-      });
-    }
-
-    function closeModal(){
-      var ov=document.getElementById('dg-ov');
-      if(ov)ov.classList.remove('open');
-      document.body.style.overflow='';
-    }
-
-    window.__dgOpen=openModal;
-    var ov=document.getElementById('dg-ov'),cl=document.getElementById('dg-close');
-    if(ov)ov.onclick=function(e){if(e.target===ov)closeModal();};
-    if(cl)cl.onclick=closeModal;
-    if(window.__dgQ){window.__dgQ=0;openModal();}
-    loadCfg(false).catch(function(){});
-  })();
-  </script>
+  <DownloadGateway />
   <header class="hdr">
     <div class="wrap">
       <div class="hdr-top">

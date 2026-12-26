@@ -1,8 +1,16 @@
 {
   "version": 1,
   "include": [
-    "/return.json",
-    "/u/*"
+    "/*"
   ],
-  "exclude": []
+  "exclude": [
+    "/qr.js",
+    "/favicon.svg",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/sitemap.xsl",
+    "/*.txt",
+    "/*.png",
+    "/*.ico"
+  ]
 }

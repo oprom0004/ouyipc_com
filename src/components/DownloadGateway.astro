@@ -1,0 +1,311 @@
+---
+// 1:1 Verbatim UI matching okooyi.com (cool dark-slate + blue-tint card, 480px single column, compact horizontal QR strip on desktop)
+// Zero "官网" wording. Powered by 0ms edge-injected window.__DG_INIT__ + top-of-body mount + dynamic preconnect + silent retry
+---
+<style is:global>
+  .dg-ov{position:fixed;top:0;left:0;right:0;bottom:0;margin:0;padding:16px;width:100%;height:100%;background:rgba(0,0,0,.76);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-sizing:border-box;z-index:2147483647;display:none;align-items:center;justify-content:center}
+  .dg-ov.open{display:flex}
+  .dg-modal{box-sizing:border-box;background:#1a1a1a;color:#fff;border-radius:12px;width:95%;max-width:480px;padding:16px 20px 20px;box-shadow:0 8px 32px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.1);max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .dg-header{text-align:center;margin:2px 0 14px}
+  .dg-title{color:#fff;font-size:18px;font-weight:600;margin:0}
+  .dg-group{display:flex;flex-direction:column;padding:12px;border-radius:12px;margin-bottom:12px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)}
+  .dg-group-cn{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2)}
+  .dg-group-intl{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08)}
+  .dg-ghead{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .dg-gtitle{font-size:14px;font-weight:600;margin:0 0 10px;line-height:1.5}
+  .dg-group-intl .dg-gtitle{margin-bottom:0}
+  .dg-gdesc{font-size:12px;font-weight:400;color:rgba(255,255,255,.6);margin-left:8px}
+  .dg-arrow{color:rgba(255,255,255,.45);font-size:12px;transition:transform .25s ease}
+  .dg-arrow.open{transform:rotate(180deg)}
+  .dg-gbtns{display:flex;flex-direction:column}
+  .dg-intl-body{display:none;margin-top:10px}
+  .dg-intl-body.open{display:flex}
+  .dg-action{box-sizing:border-box;width:100%;font-family:inherit;text-align:left;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;padding:13px 16px;margin-bottom:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;text-decoration:none !important;color:#fff !important}
+  .dg-action:last-child{margin-bottom:0}
+  .dg-action:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.24);transform:translateY(-1px)}
+  .dg-action:active{transform:scale(.988);opacity:.88}
+  .dg-action.dg-busy{opacity:.82;border-color:rgba(56,189,248,.65)}
+  .dg-action.dg-busy .dg-sub{color:#38bdf8}
+  .dg-icon{margin-right:10px;display:flex;align-items:center;flex-shrink:0}
+  .dg-icon svg{width:20px;height:20px;display:block}
+  .dg-main{font-size:15px;font-weight:600;color:#fff;margin-right:6px;white-space:nowrap}
+  .dg-tag{font-size:14px;margin-right:6px}
+  .dg-sub{font-size:12px;color:rgba(255,255,255,.6)}
+  .dg-sub::before{content:'（'}.dg-sub::after{content:'）'}
+  .dg-qr-strip{display:none}
+  @media(min-width:768px){
+    .dg-qr-strip{display:flex;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
+    .dg-qr-box{width:92px;height:92px;flex-shrink:0;background:#fff;padding:6px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:14px}
+    .dg-qr-box svg{width:100%;height:100%;display:block}
+    .dg-qr-info{text-align:left;min-width:0}
+    .dg-qr-title{font-size:13.5px;font-weight:700;color:#ffd166;margin:0 0 4px}
+    .dg-qr-tip{font-size:12px;line-height:1.5;color:rgba(255,255,255,.72);margin:0}
+  }
+  .dg-fnote{font-size:12px;color:#666;text-align:center;margin:6px 0 12px}
+  .dg-close{width:100%;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:rgba(255,255,255,.75);font-size:14px;font-weight:500;cursor:pointer}
+  .dg-close:hover{background:rgba(255,255,255,.1);color:#fff}
+  .dg-loading,.dg-err{padding:28px 12px;text-align:center;color:#94a3b8;font-size:14px}
+  .dg-spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,.12);border-top-color:#fff;border-radius:50%;animation:dgSpin 1s linear infinite;margin:0 auto 12px}
+  .dg-retry{padding:9px 16px;border-radius:8px;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.12);color:#fbbf24;cursor:pointer;font-size:13px}
+  @keyframes dgSpin{to{transform:rotate(360deg)}}
+  @media(max-width:640px){.dg-ov.open{align-items:flex-end;padding:0}.dg-modal{width:100%;max-width:100%;max-height:85vh;border-radius:20px 20px 0 0;padding:22px 18px 22px;padding-bottom:calc(20px + env(safe-area-inset-bottom));background:#1a1a1a}}
+</style>
+
+<div id="dg-ov" class="dg-ov" role="dialog" aria-modal="true" aria-label="选择访问方式">
+  <div class="dg-modal">
+    <div class="dg-header"><h3 class="dg-title" id="dg-title">选择访问方式</h3></div>
+    <div id="dg-content"></div>
+    <button type="button" class="dg-close" id="dg-close">关闭窗口</button>
+  </div>
+</div>
+
+<script is:inline>
+(function(){
+  var ENDPOINTS=['/return.json','https://ooo.clickwar.app/return.json'];
+  var CACHE_KEY='__dg_cfg_v2',CACHE_TTL=900000;
+  var cached=null,fromInit=false,inflight=null,intlExpanded=false,preconnected={};
+  var isHant=(document.documentElement.lang||'').toLowerCase().indexOf('hant')!==-1;
+
+  function pickChannel(raw){
+    if(!raw)return null;
+    var cfg=(location.hostname.indexOf('oyweb')!==-1&&raw.oyweb)?raw.oyweb:raw;
+    if(!cfg||!cfg.android||!cfg.android.china||!cfg.web||!cfg.web.china)return null;
+    return cfg;
+  }
+
+  function preconnectOrigin(u){
+    try{
+      var m=String(u||'').match(/^https?:\/\/[^\/]+/i);
+      if(!m||preconnected[m[0]])return;
+      preconnected[m[0]]=1;
+      var l1=document.createElement('link');l1.rel='dns-prefetch';l1.href=m[0];document.head.appendChild(l1);
+      var l2=document.createElement('link');l2.rel='preconnect';l2.href=m[0];l2.crossOrigin='';document.head.appendChild(l2);
+    }catch(_){}
+  }
+  function warmCfg(cfg){
+    if(!cfg)return;
+    if(cfg.web&&cfg.web.china)preconnectOrigin(cfg.web.china);
+    if(cfg.android&&cfg.android.china)preconnectOrigin(cfg.android.china);
+  }
+
+  try{
+    var init=pickChannel(window.__DG_INIT__);
+    if(init){
+      cached=init;fromInit=true;
+      var p0=JSON.stringify({ts:Date.now(),cfg:init});
+      try{localStorage.setItem(CACHE_KEY,p0);}catch(_){}
+      try{sessionStorage.setItem(CACHE_KEY,p0);}catch(_){}
+    }else{
+      var raw=localStorage.getItem(CACHE_KEY)||sessionStorage.getItem(CACHE_KEY);
+      if(raw){
+        var o=JSON.parse(raw);
+        if(o&&o.cfg&&Date.now()-o.ts<CACHE_TTL)cached=pickChannel(o.cfg);
+      }
+    }
+  }catch(_){}
+
+  var ICON_WEB='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+  var ICON_ANDROID='<svg viewBox="0 0 24 24" width="20" height="20" fill="#3DDC84" stroke="none"><path d="M7.22756 12.0163C6.73024 12.0163 6.31559 12.4309 6.31559 12.9282V17.9014C6.31559 18.3988 6.73024 18.8134 7.22756 18.8134C7.72489 18.8134 8.13953 18.3988 8.13953 17.9014V12.9282C8.13953 12.4309 7.72489 12.0163 7.22756 12.0163ZM1.83832 12.9282C1.83832 12.4309 2.25297 12.0163 2.75030 12.0163C3.24762 12.0163 3.66227 12.4309 3.66227 12.9282V16.6579C3.66227 17.1552 3.24762 17.5699 2.75030 17.5699C2.25297 17.5699 1.83832 17.1552 1.83832 16.6579V12.9282ZM12.0001 0.493164C11.5441 0.493164 11.1294 0.700486 10.8392 1.03219L9.18116 3.93414C7.44021 4.72195 6.06686 6.04878 5.36218 7.7483H18.638C17.9333 6.04878 16.5599 4.72195 14.819 3.93414L13.1609 1.03219C12.8708 0.700486 12.4561 0.493164 12.0001 0.493164ZM14.1972 5.09502C14.4874 5.09502 14.7362 5.34380 14.7362 5.63404C14.7362 5.92429 14.4874 6.17307 14.1972 6.17307C13.9069 6.17307 13.6582 5.92429 13.6582 5.63404C13.6582 5.34380 13.9069 5.09502 14.1972 5.09502ZM9.80295 5.09502C10.0932 5.09502 10.3420 5.34380 10.3420 5.63404C10.3420 5.92429 10.0932 6.17307 9.80295 6.17307C9.51271 6.17307 9.26393 5.92429 9.26393 5.63404C9.26393 5.34380 9.51271 5.09502 9.80295 5.09502ZM5.27927 8.57732H18.7209C19.1355 8.57732 19.4672 8.90903 19.4672 9.32366V15.5401C19.4672 17.5714 17.8091 19.2294 15.7779 19.2294H8.22229C6.19107 19.2294 4.53296 17.5714 4.53296 15.5401V9.32366C4.53296 8.90903 4.86467 8.57732 5.27927 8.57732ZM20.3375 12.9282C20.3375 12.4309 20.7521 12.0163 21.2495 12.0163C21.7468 12.0163 22.1614 12.4309 22.1614 12.9282V16.6579C22.1614 17.1552 21.7468 17.5699 21.2495 17.5699C20.7521 17.5699 20.3375 17.1552 20.3375 16.6579V12.9282Z"/></svg>';
+  var ICON_APPLE='<svg viewBox="0 0 24 24" width="20" height="20" fill="#e5e5e5" stroke="none"><path d="M17.05 12.78c-.01-1.64.91-2.6 2.36-3.23-.49-1.39-1.42-2.33-2.67-2.84-.7-.27-1.4-.29-2.07-.06-.67.23-1.25.68-1.74.68-.5 0-1.12-.47-1.85-.71-1.35-.44-2.73-.24-3.95.73-1.66 1.34-2.5 3.72-1.92 6.02.43 1.7 1.48 3.51 2.89 4.96.65.65 1.38 1.28 2.21 1.28.66 0 1.05-.28 1.83-.28.77 0 1.13.28 1.81.28.77 0 1.57-.73 2.31-1.53.64-.7 1.25-1.66 1.58-2.36-1.55-.61-2.01-1.68-2.01-2.93zM14.99 6.27c.46-.86.5-1.84.22-2.82-.9.13-1.84.58-2.45 1.25-.49.54-.75 1.43-.54 2.33.91.13 1.95-.23 2.77-.76z"/></svg>';
+
+  var T=isHant?{
+    title:'選擇訪問方式',
+    recTag:'【推薦】',recDesc:'推薦使用',
+    intlTag:'【國際】',intlDesc:'國際版選項',
+    webMain:'訪問平台',webSub:'推薦路線 · 高速穩定',webIntlSub:'國際版 / 備用',
+    andMain:'安卓下載',andSub:'原裝APK安裝包',andIntlSub:'全球通用',
+    iosMain:'蘋果下載',iosSub:'需先註冊或登入',
+    busyDl:'正在拉起下載…',busyLink:'正在開啟…',
+    loading:'正在取得推薦路線…',
+    err:'推薦路線暫時無法載入，點此重試',
+    retry:'重試',
+    footer:'已有帳號的使用者可直接登入。',
+    close:'關閉視窗',
+    qrTitle:'手機掃碼直接下載安卓 APK',
+    qrTip:'請用手機瀏覽器 / 相機掃碼下載<br>微信掃碼請點右上角用瀏覽器打開'
+  }:{
+    title:'选择访问方式',
+    recTag:'【推荐】',recDesc:'推荐使用',
+    intlTag:'【国际】',intlDesc:'国际版选项',
+    webMain:'访问平台',webSub:'推荐线路 · 高速稳定',webIntlSub:'国际版 / 备用',
+    andMain:'安卓下载',andSub:'原装APK安装包',andIntlSub:'全球通用',
+    iosMain:'苹果下载',iosSub:'需先注册或登录',
+    busyDl:'正在拉起下载…',busyLink:'正在打开…',
+    loading:'正在加载推荐线路…',
+    err:'推荐线路暂时无法加载，点此重试',
+    retry:'重试',
+    footer:'已有账号的用户可直接登录。',
+    close:'关闭窗口',
+    qrTitle:'手机扫码直接下载安卓 APK',
+    qrTip:'请用手机浏览器 / 相机扫码下载<br>微信扫码请点右上角用浏览器打开'
+  };
+
+  var titleEl=document.getElementById('dg-title');
+  var closeEl=document.getElementById('dg-close');
+  if(titleEl)titleEl.textContent=T.title;
+  if(closeEl)closeEl.textContent=T.close;
+
+  function getOne(url,ms){
+    return new Promise(function(resolve,reject){
+      var done=false,x=new XMLHttpRequest();
+      var t=setTimeout(function(){if(!done){done=true;try{x.abort();}catch(_){}reject(new Error('timeout'));}},ms);
+      x.onreadystatechange=function(){
+        if(x.readyState!==4||done)return;
+        done=true;clearTimeout(t);
+        if(x.status>=200&&x.status<300){
+          try{
+            var cfg=pickChannel(JSON.parse(x.responseText));
+            if(cfg){resolve(cfg);return;}
+          }catch(_){}
+        }
+        reject(new Error('bad'));
+      };
+      try{x.open('GET',url,true);x.setRequestHeader('Accept','application/json');x.send();}catch(e){if(!done){done=true;clearTimeout(t);reject(e);}}
+    });
+  }
+
+  function loadCfg(force,sameOriginOnly){
+    if(cached&&!force){warmCfg(cached);return Promise.resolve(cached);}
+    if(inflight&&!force)return inflight;
+    var eps=sameOriginOnly?[ENDPOINTS[0]]:ENDPOINTS;
+    inflight=new Promise(function(resolve,reject){
+      var settled=false,rem=eps.length;
+      eps.forEach(function(u){
+        getOne(u,9000).then(function(cfg){
+          if(settled)return;
+          settled=true;cached=cfg;inflight=null;
+          warmCfg(cfg);
+          var payload=JSON.stringify({ts:Date.now(),cfg:cfg});
+          try{localStorage.setItem(CACHE_KEY,payload);}catch(_){}
+          try{sessionStorage.setItem(CACHE_KEY,payload);}catch(_){}
+          resolve(cfg);
+        }).catch(function(){
+          rem--;
+          if(!settled&&rem<=0){settled=true;inflight=null;reject(new Error('all_failed'));}
+        });
+      });
+    });
+    return inflight;
+  }
+
+  function drawQr(url){
+    if(window.innerWidth<768||!url)return;
+    var renderQr=function(fn){
+      var box=document.getElementById('dg-qr-box');
+      if(!box)return;
+      try{var g=fn(0,'M');g.addData(url);g.make();box.innerHTML=g.createSvgTag({scalable:true,margin:1});}catch(_){}
+    };
+    if(typeof window.qrcode==='function'){renderQr(window.qrcode);return;}
+    var s=document.getElementById('dg-qr-lib');
+    if(!s){s=document.createElement('script');s.id='dg-qr-lib';s.src='/qr.js';s.async=true;document.head.appendChild(s);}
+    s.addEventListener('load',function(){if(typeof window.qrcode==='function')renderQr(window.qrcode);});
+  }
+
+  function btnRow(icon,main,sub,isRec,url,mode){
+    var tag=isRec?'<span class="dg-tag">🔥</span>':'';
+    var escUrl=String(url||'').replace(/"/g,'&quot;');
+    var tgt=(mode==='download'||mode==='ios')?'':' target="_blank" rel="noopener noreferrer"';
+    var busyTxt=(mode==='download')?T.busyDl:T.busyLink;
+    return '<a href="'+escUrl+'"'+tgt+' class="dg-action" data-dg-mode="'+mode+'" data-busy="'+busyTxt+'" data-orig="'+sub+'"><span class="dg-icon">'+icon+'</span><span class="dg-main">'+main+'</span>'+tag+'<span class="dg-sub">'+sub+'</span></a>';
+  }
+
+  function renderModal(cfg){
+    var el=document.getElementById('dg-content');
+    if(!el)return;
+    warmCfg(cfg);
+    var webCn=cfg.web.china,apkCn=cfg.android.china,webGl=cfg.web.global||webCn,apkGl=cfg.android.global||apkCn;
+    el.innerHTML=
+      '<div class="dg-group dg-group-cn">'+
+        '<h4 class="dg-gtitle" style="color:#f97316">'+T.recTag+'<span class="dg-gdesc">'+T.recDesc+'</span></h4>'+
+        '<div class="dg-gbtns">'+
+          btnRow(ICON_WEB,T.webMain,T.webSub,true,webCn,'link')+
+          btnRow(ICON_ANDROID,T.andMain,T.andSub,true,apkCn,'download')+
+          btnRow(ICON_APPLE,T.iosMain,T.iosSub,false,webCn,'link')+
+        '</div>'+
+      '</div>'+
+      '<div class="dg-qr-strip">'+
+        '<div class="dg-qr-box" id="dg-qr-box"><span style="color:#64748b;font-size:11px;">生成中…</span></div>'+
+        '<div class="dg-qr-info">'+
+          '<div class="dg-qr-title">'+T.qrTitle+'</div>'+
+          '<p class="dg-qr-tip">'+T.qrTip+'</p>'+
+        '</div>'+
+      '</div>'+
+      '<div class="dg-group dg-group-intl">'+
+        '<div class="dg-ghead" id="dg-intl-toggle">'+
+          '<h4 class="dg-gtitle" style="color:#3b82f6">'+T.intlTag+'<span class="dg-gdesc">'+T.intlDesc+'</span></h4>'+
+          '<span class="dg-arrow'+(intlExpanded?' open':'')+'">▼</span>'+
+        '</div>'+
+        '<div class="dg-gbtns dg-intl-body'+(intlExpanded?' open':'')+'" id="dg-intl-body">'+
+          btnRow(ICON_WEB,T.webMain,T.webIntlSub,false,webGl,'link')+
+          btnRow(ICON_ANDROID,T.andMain,T.andIntlSub,false,apkGl,'download')+
+          btnRow(ICON_APPLE,T.iosMain,T.iosSub,false,webGl,'link')+
+        '</div>'+
+      '</div>'+
+      '<div class="dg-fnote">'+T.footer+'</div>';
+
+    var tog=document.getElementById('dg-intl-toggle');
+    if(tog){
+      tog.onclick=function(){
+        intlExpanded=!intlExpanded;
+        var body=document.getElementById('dg-intl-body');
+        var arr=tog.querySelector('.dg-arrow');
+        if(body)body.classList.toggle('open',intlExpanded);
+        if(arr)arr.classList.toggle('open',intlExpanded);
+      };
+    }
+
+    var btns=el.querySelectorAll('.dg-action');
+    for(var i=0;i<btns.length;i++){
+      (function(btn){
+        btn.addEventListener('click',function(){
+          var m=btn.getAttribute('data-dg-mode')||'link';
+          try{window.umami&&window.umami.track('gateway-click',{mode:m});}catch(_){}
+          var sub=btn.querySelector('.dg-sub');
+          btn.classList.add('dg-busy');
+          if(sub)sub.textContent=btn.getAttribute('data-busy')||T.busyLink;
+          setTimeout(function(){
+            btn.classList.remove('dg-busy');
+            if(sub)sub.textContent=btn.getAttribute('data-orig')||'';
+          },3500);
+        });
+      })(btns[i]);
+    }
+    drawQr(apkCn);
+  }
+
+  function openModal(){
+    try{window.umami&&window.umami.track('gateway-open');}catch(_){}
+    var ov=document.getElementById('dg-ov'),el=document.getElementById('dg-content');
+    if(!ov||!el)return;
+    ov.classList.add('open');
+    document.body.style.overflow='hidden';
+    if(cached){renderModal(cached);return;}
+    el.innerHTML='<div class="dg-loading"><div class="dg-spinner"></div><div>'+T.loading+'</div></div>';
+    var showErr=function(){
+      if(!ov.classList.contains('open'))return;
+      el.innerHTML='<div class="dg-err"><div style="margin-bottom:12px">'+T.err+'</div><button type="button" class="dg-retry" id="dg-retry-btn">'+T.retry+'</button></div>';
+      var r=document.getElementById('dg-retry-btn');
+      if(r)r.onclick=function(){cached=null;openModal();};
+    };
+    loadCfg(false,false).then(function(cfg){if(ov.classList.contains('open'))renderModal(cfg);}).catch(function(){
+      loadCfg(true,false).then(function(cfg){if(ov.classList.contains('open'))renderModal(cfg);}).catch(showErr);
+    });
+  }
+
+  function closeModal(){
+    var ov=document.getElementById('dg-ov');
+    if(ov)ov.classList.remove('open');
+    document.body.style.overflow='';
+  }
+
+  window.__dgOpen=openModal;
+  var ov=document.getElementById('dg-ov');
+  if(ov)ov.onclick=function(e){if(e.target===ov)closeModal();};
+  if(closeEl)closeEl.onclick=closeModal;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+  if(window.__dgQ){window.__dgQ=0;openModal();}
+  if(cached){warmCfg(cached);if(!fromInit){setTimeout(function(){loadCfg(true,true).catch(function(){});},1500);}}
+  else{loadCfg(false,true).catch(function(){});}
+})();
+</script>
