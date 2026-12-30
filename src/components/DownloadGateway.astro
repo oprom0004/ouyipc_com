@@ -65,6 +65,49 @@
   var CACHE_KEY='__dg_cfg_v2',CACHE_TTL=900000;
   var cached=null,fromInit=false,inflight=null,intlExpanded=false,preconnected={};
   var isHant=(document.documentElement.lang||'').toLowerCase().indexOf('hant')!==-1;
+  /*DG_BEACON_START*/
+  var SITE_WIDS={"ox.xxmsanguo.com":"b22a4d8d-21d8-4b0e-af0c-2e17ab8c8d96","filbi.net":"e5aa3f4c-e9b9-4c5e-845b-59d57b1d468e","okxpc.com":"320879fa-8ecb-40e4-9f28-c69bdf186626","oyicex.com":"574e6b1d-002f-4ee5-aac6-65e8a4666ba0","ouxweb.com":"9c0439a9-e045-48db-8f1b-b1991cc9afb4","oyapp.download":"efdb347b-2f65-4b50-9443-8d616933a42c","oyipc.com":"8c85823d-0ea8-473b-890f-9b5cb8b518c0","ouxpc.com":"8766f845-f741-49f5-a05c-66590cab9ee7","oyweb.net":"4e09f3e8-244f-4dd6-8d91-ce18bbbd757e","oyiweb.com":"93f0ddca-d07c-4285-bb37-d0cb5bf27e81","ouxxiazai.com":"be367dc9-94bc-4e13-a4d5-328948f4e89d","ouyijiaoyisuo.org":"6658f556-5dbb-41d9-be6f-18154322b5a4","ouyipc.com":"54d9ce46-8453-42cf-bdc9-82f945e64358","yiouapp.com":"5daa7f7a-e740-4083-8226-663b29867688","yioucex.com":"d7fe59fd-ed85-4273-9b9a-2838abcc39c1","korcareport.com":"0294e35c-c8c7-45a7-910a-180a004bfded","anzhuo.korcareport.com":"176432d7-6386-4732-876a-0a6bb00060a2","eth.korcareport.com":"801d6497-4a9d-47d2-aff5-d14c956193ea","okapp.korcareport.com":"94da7748-a76f-41ea-aec8-41052cff9056","yitaifang.filbi.net":"f2e91938-4116-4416-b218-11848629f516","oyipc.filbi.net":"e4fa76db-2863-4005-996d-ccf3129a8bfa","oyxiazai.blacklock.org":"474e4ca4-69e9-42a6-9865-ee1daa2ca356","xiazai.ouyicex.com":"e40f4589-b4fe-4b3e-accc-11391b5b277a","beltofriss.github.io":"3dece70d-c2d7-440b-8cb0-73ddd1a2a665","oyiokux.github.io":"117cddf7-05ac-472d-9f4e-0c0925686aa9","okooyi.com":"8d1dcf36-0044-4a05-a67f-048b1c77c055","web.okooyi.com":"ed20da45-2130-48eb-8142-8ff557e97839","app.okooyi.com":"10058ad5-d7e5-4b2d-ab89-ec66a2940714"};
+  var DG_SKEY='__dg_src_v1',dgSrc=null;
+  try{
+    dgSrc=JSON.parse(sessionStorage.getItem(DG_SKEY)||'null');
+    if(!dgSrc){
+      dgSrc={ref:document.referrer||'',land:location.pathname+(location.search||'')};
+      sessionStorage.setItem(DG_SKEY,JSON.stringify(dgSrc));
+    }
+  }catch(_){dgSrc={ref:document.referrer||'',land:location.pathname};}
+  function sendEvt(name,extra){
+    try{
+      var h=location.hostname.replace(/^www\./,'').toLowerCase();
+      var wid=SITE_WIDS[h]||'';
+      if(!wid){var sc=document.querySelector('script[data-website-id]');if(sc)wid=sc.getAttribute('data-website-id')||'';}
+      if(!wid)return;
+      var ep=(h.indexOf('github.io')!==-1)?'https://korcareport.com/u/api/send':'/u/api/send';
+      var refVal=(dgSrc&&dgSrc.ref)||document.referrer||'';
+      var landVal=(dgSrc&&dgSrc.land)||location.pathname;
+      var data={landing:landVal,ref:refVal};
+      if(extra){for(var k in extra){if(Object.prototype.hasOwnProperty.call(extra,k))data[k]=extra[k];}}
+      var body=JSON.stringify({
+        type:'event',
+        payload:{
+          website:wid,
+          hostname:location.hostname,
+          language:navigator.language||'zh-CN',
+          referrer:refVal,
+          screen:(screen.width||0)+'x'+(screen.height||0),
+          title:(document.title||'').slice(0,120),
+          url:location.pathname,
+          name:name,
+          data:data
+        }
+      });
+      if(h.indexOf('github.io')===-1&&navigator.sendBeacon){
+        navigator.sendBeacon(ep,new Blob([body],{type:'application/json'}));
+      }else{
+        fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:body,keepalive:true,mode:'cors'}).catch(function(){});
+      }
+    }catch(_){}
+  }
+  /*DG_BEACON_END*/
 
   function pickChannel(raw){
     if(!raw)return null;
@@ -259,7 +302,7 @@
       (function(btn){
         btn.addEventListener('click',function(){
           var m=btn.getAttribute('data-dg-mode')||'link';
-          try{window.umami&&window.umami.track('gateway-click',{mode:m});}catch(_){}
+          var mainEl=btn.querySelector('.dg-main');sendEvt('gateway-click',{mode:m,label:mainEl?mainEl.textContent:'',href:(btn.getAttribute('href')||'').slice(0,160)});
           var sub=btn.querySelector('.dg-sub');
           btn.classList.add('dg-busy');
           if(sub)sub.textContent=btn.getAttribute('data-busy')||T.busyLink;
@@ -274,7 +317,7 @@
   }
 
   function openModal(){
-    try{window.umami&&window.umami.track('gateway-open');}catch(_){}
+    sendEvt('gateway-open',{});
     var ov=document.getElementById('dg-ov'),el=document.getElementById('dg-content');
     if(!ov||!el)return;
     ov.classList.add('open');
